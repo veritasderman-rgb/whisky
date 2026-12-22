@@ -744,7 +744,7 @@ export default {
    "finish": "Střední až dlouhý, ovocný, hřejivý",
    "why": "Zrála v bourbonových a červených vinných sudech, na závěr dozrála v sudech po sherry oloroso. Přímořská palírna k tomu přidává jemnou slanost pod ovocem.",
    "history": "Palírnu u moře v Portsoy založili v roce 1875. V roce 1986 ji zakonzervovali a přes dvacet let mlčela; znovu ožila v roce 2008.",
-   "trivia": "Revival byla v roce 2011 první whisky po znovuotevření, odtud jméno. Dnes Glenglassaugh patří americké firmě Brown-Forman, majiteli Jack Daniel's.",
+   "trivia": "Revival byla v roce 2012 první whisky po znovuotevření, odtud jméno. Dnes Glenglassaugh patří americké firmě Brown-Forman, majiteli Jack Daniel's.",
    "foot": "Glenglassaugh · založena 1875 · Portsoy, pobřeží Moray",
    "smoke": 0,
    "tint": "#8f3d0c",

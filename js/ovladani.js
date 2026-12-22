@@ -1,6 +1,7 @@
 import D from '../data/whisky.js';
 import { nacti, naDenik, zapis, smaz, prumer, cislo, den } from './denik.js';
 import MISTA from './mista.js';
+import { tahak, dalsiTahak } from './tahak.js';
 import { vecer, souhrn } from './souhrn.js';
 import { get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
@@ -43,12 +44,12 @@ function ted(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), T = $('#ted'), v = vecer(s);
   if (s.mode === 'konec') return tedKonec(s, T);
   if (s.mode === 'jazz' || !w) { T.innerHTML = `<div class="co">Teď na TV</div><h2>Jazz</h2><p class="n">Vyber lahev ze sbírky a na televizi začne degustace.</p>${v.length ? `<p class="n" style="min-height:0">Dnes večer: ${v.map(x => esc(W[x.id].name)).join(', ')}.</p>` : ''}<div class="rada">${w ? `<button data-a="zpetkw">Vrátit se: ${esc(w.name)}</button>` : ''}${v.length ? '<button data-a="konec">Ukončit večer</button>' : ''}</div>`; return; }
-  if (s.mode === 'uvod') { T.innerHTML = `<div class="co">Ochutnávka, úvod</div><h2>${esc(f.name)}</h2><p class="n">${esc(f.intro)}</p><div class="rada"><button class="hl" data-a="dalsi">První: ${esc(w.name)}</button><button data-a="jazz">Zpět k jazzu</button></div>`; return; }
+  if (s.mode === 'uvod') { T.innerHTML = `<div class="co">Ochutnávka, úvod</div><h2>${esc(f.name)}</h2><p class="n">${esc(f.intro)}</p><div class="rada"><button class="hl" data-a="dalsi">První: ${esc(w.name)}</button><button class="tah" data-a="tahak">Tahák</button><button data-a="jazz">Zpět k jazzu</button></div>`; return; }
   const texty = [f ? f.steps[s.pos].text : w.profile, w.nose, w.palate, w.finish, w.why, w.history, w.trivia], konec = s.step === KROKY.length - 1, pristi = f && s.pos < f.steps.length - 1 ? W[f.steps[s.pos + 1].id] : null;
   T.innerHTML = `<div class="co">${f ? `${esc(f.name)}, ${s.pos + 1}. z ${f.steps.length}` : 'Degustace'}</div><h2>${esc(w.name)}</h2><p class="n"><b>${KROKY[s.step]}:</b> ${esc(texty[s.step])}</p>
   <div class="rada">${KROKY.map((k, i) => `<button data-k="${i}" aria-pressed="${i === s.step && s.mode === 'dram'}">${k}</button>`).join('')}</div>
   <div class="rada hlavni"><button data-a="zpet" ${s.mode === 'dram' && !s.step && !f ? 'disabled' : ''}>Zpět</button><button class="hl" data-a="dalsi" ${konec && !pristi && s.mode === 'dram' ? 'disabled' : ''}>${konec && pristi ? 'Další lahev: ' + esc(pristi.name) : 'Další'}</button></div>
-  <div class="rada"><button data-a="zapsat">Zapsat do deníku</button><button data-a="nalit">Nalít znovu</button>${MISTA[w.id] ? '<button data-a="let">Mapa</button>' : ''}<button data-a="jazz">Zpět k jazzu</button><button data-a="konec">Ukončit večer</button></div>
+  <div class="rada"><button class="tah" data-a="tahak">Tahák</button><button data-a="zapsat">Zapsat do deníku</button><button data-a="nalit">Nalít znovu</button>${MISTA[w.id] ? '<button data-a="let">Mapa</button>' : ''}<button data-a="jazz">Zpět k jazzu</button><button data-a="konec">Ukončit večer</button></div>
   <div class="vid">${w.video ? (s.mode === 'video' ? '<button class="hl" data-a="stop">Ukončit video</button>' : '<button class="hl" data-a="video">Pustit video</button>') + `<span>${w.video.exact ? 'Alkohol.cz' : 'Alkohol.cz, příbuzné'}: ${esc(w.video.title)}, ${cas(w.video.sec)}</span>` : '<span>Alkohol.cz k téhle whisky ani palírně video nemá.</span>'}</div>`;
 }
 function tedKonec(s, T) {
@@ -60,7 +61,7 @@ function tedKonec(s, T) {
 $('#ted').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) return set({ mode: 'dram', step: +b.dataset.k });
   if (b.dataset.zap) return zapis(W[b.dataset.zap]); if (b.dataset.pryc) return set({ vypito: vecer(get()).filter(x => x.id !== b.dataset.pryc) });
-  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }), let: () => set({ mode: 'dram', step: 0, let: Date.now() }), zapsat: () => zapis(W[get().id]), konec: () => { set({ mode: 'konec' }); nacti(); }, novy: () => set({ mode: 'jazz', vypito: [], flight: null, id: null, step: 0, pos: 0 }) })[b.dataset.a]?.();
+  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }), let: () => set({ mode: 'dram', step: 0, let: Date.now() }), zapsat: () => zapis(W[get().id]), tahak: () => tahak(W[get().id], true), konec: () => { set({ mode: 'konec' }); nacti(); }, novy: () => set({ mode: 'jazz', vypito: [], flight: null, id: null, step: 0, pos: 0 }) })[b.dataset.a]?.();
 };
 
 /* Deník */
@@ -90,4 +91,4 @@ function obnov(s) {
   for (const k of ['vol', 'fire']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
   $('#qr').textContent = s.qr ? 'Schovat QR kód' : 'QR kód na TV'; $('#mapa').setAttribute('aria-pressed', s.mapa); $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
 }
-let klic; naStav(s => { ted(s); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();
+let klic; naStav(s => { ted(s); dalsiTahak(W[s.id]); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();
