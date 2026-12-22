@@ -24,7 +24,7 @@ export class Mapa {
     const beh = ++this.beh; let D; try { D = await nacti(); } catch { return false; } if (beh !== this.beh) return false;
     const W = this.c.width = Math.min(1600, innerWidth), H = this.c.height = Math.round(W * innerHeight / innerWidth);
     const A = [z[1], z[0]], B = [misto[1], misto[0]], d = geoDistance(A, B), po = geoInterpolate(A, B), blizko = W * 10.2, stred = Math.max(H * .44, Math.min(blizko * .8, W / Math.max(.05, d * 1.9)));
-    const zac = z.start ? H * .44 : blizko, tr = d < .02 ? trvani * .6 : trvani;
+    const zac = z.start ? H * .44 : blizko, tr = trvani;
     return new Promise(ok => { const t0 = performance.now(); const f = () => {
       if (beh !== this.beh) return ok(false); const cas = performance.now() - t0, t = cas / tr;
       this.kresli(D, W, H, t, cas, { A, B, po, blizko, stred, zac, misto, prime: z.start }); if (cas > tr + drz) return ok(true); requestAnimationFrame(f); }; f(); });

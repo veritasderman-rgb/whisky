@@ -3,7 +3,7 @@
 const KEY = 'whisky-stav';
 const ch = new BroadcastChannel('whisky');
 export const KROKY = ['Představení', 'Vůně', 'Chuť', 'Dozvuk', 'Odkud ta chuť', 'Historie', 'Perlička'];
-const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, let: 0, music: 0, own: '', play: true, vol: 55, fire: 25, bg: 'video', mapa: true, qr: false };
+const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, let: 0, music: 0, own: '', play: true, vol: 55, fire: 25, bg: 'video', mapa: true, qr: false, vypito: [] };
 
 let stav = { ...VYCHOZI };
 try { stav = { ...VYCHOZI, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}

@@ -1,6 +1,7 @@
 import { kdo, json } from '../lib/auth.js'; import { sql } from '../lib/db.js';
 const text = n => x => x === null || (typeof x === 'string' && x.length <= n), cislo = (a, b) => x => Number.isFinite(x) && x >= a && x <= b, ano = x => typeof x === 'boolean';
-const POLE = { mode: x => ['jazz', 'uvod', 'dram', 'video'].includes(x), id: text(80), step: cislo(0, 9), flight: text(80), pos: cislo(0, 20), pour: cislo(0, 1e14), let: cislo(0, 1e14), music: x => x === 'own' || cislo(0, 50)(x), own: text(300), play: ano, vol: cislo(0, 100), fire: cislo(0, 100), bg: x => ['video', 'scena'].includes(x), mapa: ano, qr: ano };
+const POLE = { mode: x => ['jazz', 'uvod', 'dram', 'video', 'konec'].includes(x), id: text(80), step: cislo(0, 9), flight: text(80), pos: cislo(0, 20), pour: cislo(0, 1e14), let: cislo(0, 1e14), music: x => x === 'own' || cislo(0, 50)(x), own: text(300), play: ano, vol: cislo(0, 100), fire: cislo(0, 100), bg: x => ['video', 'scena'].includes(x), mapa: ano, qr: ano,
+  vypito: x => Array.isArray(x) && x.length <= 30 && x.every(y => y && typeof y === 'object' && Object.keys(y).length === 2 && /^[a-z0-9-]{1,80}$/.test(y.id) && cislo(0, 1e14)(y.t)) };
 const ven = (r, role) => json({ v: Number(r.v), stav: r.stav, tv: r.tv, tvPred: r.pred === null ? null : Number(r.pred), role });
 export async function GET(request) {
   const role = await kdo(request); if (!role) return json({ chyba: 'neprihlaseno' }, 401);

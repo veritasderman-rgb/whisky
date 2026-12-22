@@ -22,6 +22,8 @@ Dokud `HESLO` chybí, portál nikoho nepustí dál.
 - Okna na jednom počítači se domlouvají hned přes `BroadcastChannel`, telefon a iPad přes `/api/stav`. Scéna se ptá zhruba jednou za vteřinu, po delší pauze řidčeji.
 - QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
 - Deník funguje i bez signálu, zápis se odešle po připojení.
+- Po minutě bez ovládání text na televizi ustoupí (klidový režim), vrátí ho jakýkoli příkaz nebo myš.
+- Whisky se do večera započítá po 45 vteřinách na obrazovce, nebo když se u ní jde na další krok. Večer se uzavře tlačítkem, nebo sám po 8 hodinách bez další whisky. Vítěz se počítá ze známek v deníku od začátku večera.
 - Souřadnice palíren jsou v `js/mista.js`. Mapová data jsou z Natural Earth (volné dílo).
 
 ## Přidat lahev
@@ -36,6 +38,6 @@ Místo pro přelet nad mapou doplň do `js/mista.js`. Po větší změně zvyš 
 
 ## Klávesy ve scéně
 
-šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `J` nebo `Esc` = zpět k jazzu
+šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `K` = konec večera, `J` nebo `Esc` = zpět k jazzu
 
 Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), three.js, qrcode-generator (MIT), d3-geo a topojson-client (ISC).

@@ -90,13 +90,17 @@ export class Lahev {
     this.postavSklenku();
     this.kour = []; const m = puf();
     for (let i = 0; i < 26; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: m, transparent: true, opacity: 0, depthWrite: false, color: '#cbb9a8' })); s.userData = { f: Math.random(), x: (Math.random() - .5) * 2.4, r: .7 + Math.random() }; this.s.add(s); this.kour.push(s); }
-    this.w = null; this.t0 = 0; this.t1 = -99; this.bezi = false;
+    this.w = null; this.t0 = 0; this.t1 = -99; this.bezi = false; this.tempo = 1; this.klid = false; this.k = 0; this.posl = 0;
     addEventListener('resize', () => this.velikost()); this.velikost();
   }
   velikost() {
     const W = innerWidth, H = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio, 1.25)); this.r.setSize(W, H, false);
     this.cam.aspect = W / H; this.cam.position.set(0, 1.95, 9.3); this.cam.lookAt(0, 1.62, 0);
-    this.cam.setViewOffset(W, H, W * .262, 0, W, H); this.cam.updateProjectionMatrix();
+    this.W = W; this.H = H; this.stred();
+  }
+  // v klidovém režimu se lahev se sklenkou přesune doprostřed
+  stred() {
+    const { W, H } = this; this.cam.setViewOffset(W, H, W * (.262 - .24 * ease(this.k || 0)), 0, W, H); this.cam.updateProjectionMatrix();
   }
   postavSklenku() {
     const g = new T.Group();
@@ -108,7 +112,7 @@ export class Lahev {
     g.position.set(1.0, 0, .75); this.s.add(g); this.sklenka = g;
     this.proud = new T.Mesh(new T.CylinderGeometry(.016, .011, 1, 14), new T.MeshBasicMaterial({ color: '#d98a2a', transparent: true, opacity: .9 })); this.proud.visible = false; this.s.add(this.proud);
   }
-  async ukaz(w) {
+  async ukaz(w, tempo = 1) {
     if (this.w?.id === w.id) return;
     try { await Promise.all([document.fonts.load("600 100px 'Cormorant Garamond'", 'Aěř'), document.fonts.load("600 40px 'EB Garamond'", 'Aěř'), document.fonts.load("italic 40px 'EB Garamond'", 'Aěř'), document.fonts.load("500 40px 'EB Garamond'", 'Aěř')]); } catch {}
     if (this.lahev) { this.s.remove(this.lahev); this.lahev.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); }
@@ -123,14 +127,15 @@ export class Lahev {
     const zatka = new T.Mesh(new T.LatheGeometry(v2([[.0,-.42],[.205,-.42],[.215,-.4],[.232,.05],[.235,.2],[.22,.235],[0,.24]]), 64), new T.MeshPhysicalMaterial({ color: '#5a1c13', roughness: .38, clearcoat: .7, clearcoatRoughness: .25 })); zatka.position.y = vrch - .02;
     osa.add(this.liq, sklo, zada, st); g.add(osa, zatka); this.osa = osa; this.zatka = zatka; this.vrch = vrch; this.krk = krk; this.lahev = g; this.s.add(g);
     this.dram.material.uniforms.uC.value.set(w.tint); this.proud.material.color.set(w.tint).multiplyScalar(1.5);
-    this.w = w; this.t0 = performance.now() / 1000; this.t1 = this.t0 + 3.4;
+    this.w = w; this.t0 = performance.now() / 1000; this.tempo = tempo; this.t1 = this.t0 + 3.4 / tempo;
   }
   nalej() { this.t1 = performance.now() / 1000; }
   start() { if (this.bezi) return; this.bezi = true; const f = () => { if (!this.bezi) return; this.snimek(performance.now() / 1000); requestAnimationFrame(f); }; f(); }
   stop() { this.bezi = false; }
   snimek(t) {
     if (!this.w) return;
-    const a = t - this.t0, b = t - this.t1, prij = usek(a, 0, 2.6);
+    const cil = this.klid ? 1 : 0, dt = Math.min(.1, Math.max(0, t - this.posl)); this.posl = t; if (this.k !== cil) { this.k = cil ? Math.min(1, this.k + dt / 2.4) : Math.max(0, this.k - dt / 1.1); this.stred(); }
+    const a = (t - this.t0) * this.tempo, b = (t - this.t1) * this.tempo, prij = usek(a, 0, 2.6);
     const L = this.lahev, D = 5.6;
     // příjezd: ze tmy, otočka etiketou k nám, pak jen lehké dýchání
     const zvedni = usek(b, .5, 1.6) - usek(b, 4.1, 5.3), nakl = usek(b, 1, 2.1) - usek(b, 3.7, 4.7);
