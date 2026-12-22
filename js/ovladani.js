@@ -10,7 +10,8 @@ const hlaska = t => { const h = $('#hlaska'); h.textContent = t; h.classList.add
 
 /* TV */
 let okno = null, posledni = 0, tv = {};
-$('#otevri').onclick = () => { okno = window.open('tv.html', 'whisky-tv', 'popup,width=1280,height=720'); if (!okno) hlaska('Chrome okno zablokoval. Povol vyskakovací okna, nebo otevři tv.html ručně.'); else okno.focus(); };
+// Nejdřív samostatné okno. Když ho Chrome nebo rozšíření nepustí, projde obyčejný odkaz a scéna se otevře v kartě.
+$('#otevri').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; try { okno = window.open('tv.html', 'whisky-tv', 'popup,width=1280,height=720'); } catch { okno = null; } if (okno) { e.preventDefault(); okno.focus(); } else hlaska('Scéna je v nové kartě. Vytáhni ji myší do vlastního okna.'); };
 naTv(z => { if (z.co === 'hlaska') return hlaska(z.text); if (z.co === 'konec') posledni = 0; else { posledni = Date.now(); tv = z; } stavTv(); });
 let sit = null, hlaskaCas = Date.now(), pan = true;
 naSit(o => { if (o.ok) { sit = { ...o, cas: Date.now() }; if (o.tv?.hlaska && o.tv.hlaskaCas > hlaskaCas) { hlaskaCas = o.tv.hlaskaCas; if (Date.now() - posledni > 7000) hlaska(o.tv.hlaska); } if (pan !== (o.role === 'pan')) { pan = o.role === 'pan'; document.querySelectorAll('#qr,[data-z=denik]').forEach(e => e.hidden = !pan); } } else sit = { ok: false }; stavTv(); });
