@@ -100,7 +100,7 @@ export class Lahev {
   }
   // v klidovém režimu se lahev se sklenkou přesune doprostřed
   stred() {
-    const { W, H } = this; this.cam.setViewOffset(W, H, W * (.262 - .24 * ease(this.k || 0)), 0, W, H); this.cam.updateProjectionMatrix();
+    const { W, H } = this; this.cam.setViewOffset(W, H, Math.min(W, H * 16 / 9) * (.262 - .24 * ease(this.k || 0)), 0, W, H); this.cam.updateProjectionMatrix();
   }
   postavSklenku() {
     const g = new T.Group();

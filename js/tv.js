@@ -90,8 +90,8 @@ async function konecVecera(s) {
 }
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
-  document.body.className = (letim ? 'mapa ' : '') + (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '') + (m === 'dram' && document.body.classList.contains('klid') ? ' klid' : '');
-  $('#hudba').style.opacity = s.bg === 'video' ? 1 : 0; $('#bar').style.opacity = s.bg === 'video' && zahajeno ? 0 : 1;
+  document.body.className = (letim ? 'mapa ' : '') + (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '') + (document.body.classList.contains('sqr') ? ' sqr' : '') + (m === 'dram' && document.body.classList.contains('klid') ? ' klid' : '');
+  $('#hudba').style.opacity = s.bg === 'video' && !['dram', 'konec', 'uvod'].includes(m) ? 1 : 0; $('#bar').style.opacity = s.bg === 'video' && zahajeno ? 0 : 1;
   if (w && (m === 'dram' || m === 'video')) {
     if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || minule.m === 'konec' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
     if (minule.id !== s.id || minule.step !== s.step || minule.flight !== s.flight || minule.pos !== s.pos) panel(s, w, f);
@@ -128,20 +128,24 @@ function hlasSit() { if (!zahajeno) return; const i = { zahajeno, hraje: hraje()
 const hlasStav = () => { posliTv({ co: 'zivot', zahajeno, hraje: hraje() }); hlasSit(); };
 setInterval(hlasStav, 2000); hlasStav(); addEventListener('pagehide', () => posliTv({ co: 'konec' }));
 
-function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); document.documentElement.requestFullscreen?.().catch(() => {}); nactiYT(); minule = {}; pripoj({ tv: true }); vykresli(get()); probud(); setTimeout(perla, 9000); hlasStav(); qr(); }
+const pomer = () => innerWidth / innerHeight, celaObr = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
+const siroke = () => { $('#start .siroke').hidden = pomer() < 1.95; }; addEventListener('resize', siroke); siroke(); addEventListener('dblclick', () => { if (zahajeno) celaObr(); });
+function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); if (!(pomer() < 1.95 && screen.width / screen.height > 2)) celaObr(); nactiYT(); minule = {}; pripoj({ tv: true }); vykresli(get()); probud(); setTimeout(perla, 9000); hlasStav(); qr(); }
 $('#start').onclick = zacni;
 addEventListener('keydown', e => {
   if (!zahajeno) { if (e.key === 'Enter' || e.key === ' ') zacni(); return; }
   const s = get(), w = W[s.id];
   if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) dalsi(D.flights); else if (['ArrowLeft', 'PageUp'].includes(e.key)) zpet(D.flights);
-  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'k') set({ mode: 'konec' }); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
+  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'k') set({ mode: 'konec' }); else if (e.key === 'f') celaObr(); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
 });
 /* QR kód pro telefon a iPad */
 let qrDo = 0;
 async function qr() {
   try { const r = await fetch('/api/par', { method: 'POST' }); if (!r.ok) return; const { k } = await r.json(), q = qrcode(0, 'M'); q.addData(`${location.origin}/api/spojit?k=${k}`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; qrDo = Date.now() + 90000; ukazQr(get()); setTimeout(() => ukazQr(get()), 90500); setTimeout(qr, 11 * 3600e3); } catch {}
 }
-const ukazQr = s => $('#qr').classList.toggle('je', !!$('#qr').dataset.je && s.mode !== 'video' && (s.qr || (s.mode === 'jazz' && Date.now() < qrDo)));
+let qrT; const ukazQr = s => { const je = !!$('#qr').dataset.je && s.mode !== 'video' && s.mode !== 'konec' && (s.qr || (s.mode === 'jazz' && Date.now() < qrDo)), d = je && s.mode === 'dram'; $('#qr').classList.toggle('je', je); document.body.classList.toggle('sqr', d);
+  // při degustaci QR po 40 vteřinách samo zmizí
+  if (!d) { clearTimeout(qrT); qrT = null; } else qrT ??= setTimeout(() => { qrT = null; if (get().mode === 'dram') set({ qr: false }); }, 40000); };
 naStav(ukazQr);
 let mt; addEventListener('mousemove', () => { if (document.body.classList.contains('klid')) probud(); document.body.classList.add('mys'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('mys'), 2500); });
 spustBar($('#bar'));

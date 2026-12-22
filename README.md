@@ -39,6 +39,6 @@ Místo pro přelet nad mapou doplň do `js/mista.js`. Po větší změně zvyš 
 
 ## Klávesy ve scéně
 
-šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `K` = konec večera, `J` nebo `Esc` = zpět k jazzu
+šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `K` = konec večera, `F` = celá obrazovka, `J` nebo `Esc` = zpět k jazzu
 
 Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), three.js, qrcode-generator (MIT), d3-geo a topojson-client (ISC).
