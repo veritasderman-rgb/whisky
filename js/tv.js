@@ -1,5 +1,5 @@
 import D from '../data/whisky.js';
-import { get, set, naStav, posliTv, pripoj, hlasTv, KROKY, dalsi, zpet, cas, ytId } from './stav.js';
+import { VERZE, get, set, naStav, posliTv, pripoj, hlasTv, KROKY, dalsi, zpet, cas, ytId } from './stav.js';
 import { Mapa } from './mapa.js';
 import MISTA, { ODKUD } from './mista.js';
 import { vecer, souhrn, sklonuj, ZEME } from './souhrn.js';
@@ -125,8 +125,8 @@ setInterval(perla, 60000); naStav(s => { if (s.mode !== 'jazz') $('#perla').clas
 
 /* Spojení s ovládáním */
 const hraje = () => !!hudReady && hud.p.getPlayerState?.() === 1;
-function hlasSit() { if (!zahajeno) return; const i = { zahajeno, hraje: hraje(), ...zprava }, k = JSON.stringify(i); if (k === posl && Date.now() - poslCas < 15000) return; posl = k; poslCas = Date.now(); hlasTv(i); }
-const hlasStav = () => { posliTv({ co: 'zivot', zahajeno, hraje: hraje() }); hlasSit(); };
+function hlasSit() { if (!zahajeno) return; const i = { ver: VERZE, zahajeno, hraje: hraje(), ...zprava }, k = JSON.stringify(i); if (k === posl && Date.now() - poslCas < 15000) return; posl = k; poslCas = Date.now(); hlasTv(i); }
+const hlasStav = () => { posliTv({ co: 'zivot', ver: VERZE, zahajeno, hraje: hraje() }); hlasSit(); };
 setInterval(hlasStav, 2000); hlasStav(); addEventListener('pagehide', () => posliTv({ co: 'konec' }));
 
 const pomer = () => innerWidth / innerHeight, celaObr = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };

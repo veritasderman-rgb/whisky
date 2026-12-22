@@ -3,7 +3,7 @@ import { nacti, naDenik, zapis, smaz, prumer, cislo, den } from './denik.js';
 import MISTA from './mista.js';
 import { tahak, dalsiTahak } from './tahak.js';
 import { vecer, souhrn } from './souhrn.js';
-import { get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
+import { VERZE, get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const hlaska = t => { const h = $('#hlaska'); h.textContent = t; h.classList.add('je'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('je'), 5000); };
@@ -17,7 +17,7 @@ let sit = null, hlaskaCas = Date.now(), pan = true;
 naSit(o => { if (o.ok) { sit = { ...o, cas: Date.now() }; if (o.tv?.hlaska && o.tv.hlaskaCas > hlaskaCas) { hlaskaCas = o.tv.hlaskaCas; if (Date.now() - posledni > 7000) hlaska(o.tv.hlaska); } if (pan !== (o.role === 'pan')) { pan = o.role === 'pan'; document.querySelectorAll('#qr,[data-z=denik]').forEach(e => e.hidden = !pan); } } else sit = { ok: false }; stavTv(); });
 function stavTv() {
   const tady = Date.now() - posledni < 7000, dalku = sit?.ok && sit.tvPred !== null && sit.tvPred + (Date.now() - sit.cas) / 1000 < 40, z = tady ? tv : dalku ? sit.tv : {}, je = tady || dalku, e = $('#tv-stav');
-  e.classList.toggle('je', !!(je && z.zahajeno)); e.textContent = sit && !sit.ok ? 'Bez spojení se serverem' : !je ? 'Scéna není otevřená' : !z.zahajeno ? 'Scéna čeká na „Začít večer“' : z.hraje ? 'Scéna běží, hudba hraje' : 'Scéna běží'; $('#otevri').classList.toggle('hl', !je);
+  e.classList.toggle('je', !!(je && z.zahajeno)); e.textContent = sit && !sit.ok ? 'Bez spojení se serverem' : !je ? 'Scéna není otevřená' : z.zahajeno && z.ver !== VERZE ? 'Na TV běží stará verze: obnov scénu (Ctrl+F5) a klikni na „Začít večer“' : !z.zahajeno ? 'Scéna čeká na „Začít večer“' : z.hraje ? 'Scéna běží, hudba hraje' : 'Scéna běží'; $('#otevri').classList.toggle('hl', !je);
 }
 setInterval(stavTv, 2000);
 
