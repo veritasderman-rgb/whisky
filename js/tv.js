@@ -91,7 +91,8 @@ async function konecVecera(s) {
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
   document.body.className = (letim ? 'mapa ' : '') + (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '') + (document.body.classList.contains('sqr') ? ' sqr' : '') + (m === 'dram' && document.body.classList.contains('klid') ? ' klid' : '');
-  $('#hudba').style.opacity = s.bg === 'video' && !['dram', 'konec', 'uvod'].includes(m) ? 1 : 0; $('#bar').style.opacity = s.bg === 'video' && zahajeno ? 0 : 1;
+  $('#hudba').style.opacity = s.bg === 'video' && !['dram', 'konec', 'uvod'].includes(m) ? 1 : 0; $('#bar').style.opacity = s.bg !== 'scena' && zahajeno ? 0 : 1;
+  const zat = $('#zatisi'), zatJe = zahajeno && s.bg === 'zatisi' && m === 'jazz'; zat.style.opacity = zatJe ? 1 : 0; if (zatJe) zat.play().catch(() => {}); else if (!zat.paused) setTimeout(() => { if (zat.style.opacity === '0') zat.pause(); }, 1700);
   if (w && (m === 'dram' || m === 'video')) {
     if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || minule.m === 'konec' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
     if (minule.id !== s.id || minule.step !== s.step || minule.flight !== s.flight || minule.pos !== s.pos) panel(s, w, f);
