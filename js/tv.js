@@ -1,0 +1,94 @@
+import D from '../data/whisky.js';
+import { get, set, naStav, posliTv, naTv, KROKY, dalsi, zpet, cas, ytId } from './stav.js';
+import { spustBar, ohen } from './bar.js';
+const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
+const esc = s => s.replace(/ · /g, '\u00a0· ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+let zahajeno = false, stage = null, minule = {}, hud = null, hudReady = false, vid = null, hlasit = 0;
+window.__chyba = null;
+
+/* ---------- YouTube ---------- */
+const api = new Promise(ok => { window.onYouTubeIframeAPIReady = ok; });
+function nactiYT() { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => hlaska('YouTube se nenačetl. Zkontroluj připojení.'); document.head.append(s); }
+const zdroj = s => s.music === 'own' ? ytId(s.own) : { v: D.music[s.music]?.yt || D.music[0].yt };
+let pokusy = 0;
+async function hudba(s) {
+  await api; const z = zdroj(s) || { v: D.music[0].yt }; const klic = JSON.stringify(z);
+  if (hud && hud.klic === klic) return hlasitost(s);
+  if (hud) hud.p.destroy(); $('#hudba').innerHTML = '<div id="hudba-yt"></div>'; hudReady = false;
+  const h = { klic }; hud = h;
+  h.p = new YT.Player('hudba-yt', { width: '100%', height: '100%', videoId: z.v, playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, origin: location.origin, ...(z.list ? { listType: 'playlist', list: z.list } : { loop: 1, playlist: z.v }) },
+    events: {
+      onReady: () => { if (hud !== h) return; hudReady = true; h.p.setVolume(0); hlasit = 0; hlasitost(get()); },
+      onStateChange: e => { if (e.data === 1) pokusy = 0; hlasStav(); },
+      onError: () => { if (hud !== h) return; if (pokusy++ >= D.music.length) return hlaska('Hudba z YouTube teď nejde přehrát.'); const n = get().music === 'own' ? 0 : (get().music + 1) % D.music.length; hlaska('Tahle hudba nejde přehrát, pouštím další.'); set({ music: n }); },
+    } });
+}
+let fade;
+function hlasitost(s) {
+  if (!hudReady) return; const p = hud.p, video = s.mode === 'video', cil = video || !s.play ? 0 : s.vol * (s.mode === 'jazz' ? 1 : .6);
+  if (cil > 0 && p.getPlayerState?.() !== 1) p.playVideo();
+  clearInterval(fade); fade = setInterval(() => { hlasit += Math.sign(cil - hlasit) * Math.min(2.5, Math.abs(cil - hlasit)); p.setVolume(Math.round(hlasit)); if (Math.abs(cil - hlasit) < .5) { clearInterval(fade); if (!cil) p.pauseVideo(); } }, 50);
+}
+async function prehrajVideo(w) {
+  await api; if (get().mode !== 'video' || get().id !== w.id) return; $('#video').innerHTML = '<div id="video-yt"></div>';
+  const v = vid = {}; v.p = new YT.Player('video-yt', { width: '100%', height: '100%', videoId: w.video.yt, playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+    events: { onReady: e => { e.target.setVolume(100); e.target.playVideo(); }, onStateChange: e => { if (vid === v && e.data === 0) set({ mode: 'dram' }); }, onError: () => { if (vid !== v) return; hlaska('Video od Alkohol.cz teď nejde přehrát.'); set({ mode: 'dram' }); } } });
+}
+function zavriVideo() { if (vid) { try { vid.p.destroy(); } catch {} vid = null; setTimeout(() => { if (!vid) $('#video').innerHTML = ''; }, 700); } }
+
+/* ---------- Obraz ---------- */
+function hlaska(t) { const h = $('#hlaska'); h.textContent = t; h.classList.add('je'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('je'), 6000); posliTv({ co: 'hlaska', text: t }); }
+function panel(s, w, f) {
+  const k = s.step, P = $('.panel');
+  const velky = (l, t) => `<div class="stitek">${l}</div><p class="velky">${esc(t)}</p>`, text = (l, t) => `<div class="stitek">${l}</div><p class="text">${esc(t)}</p>`;
+  const u = `<div class="udaje">${esc(w.spec)}</div>`;
+  P.innerHTML = k === 0 ? (f ? `<p class="text">${esc(f.steps[s.pos].text)}</p>${u}` : `<p class="velky">${esc(w.profile)}</p>${u}`)
+    : k === 1 ? velky('Vůně', w.nose) : k === 2 ? velky('Chuť', w.palate) : k === 3 ? velky('Dozvuk', w.finish)
+    : k === 4 ? text('Odkud ta chuť', w.why) : k === 5 ? text('Historie', w.history) : text('Perlička', w.trivia);
+}
+async function vykresli(s) {
+  const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' ? s.mode : 'jazz';
+  document.body.className = (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '');
+  $('#hudba').style.opacity = s.bg === 'video' ? 1 : 0; $('#bar').style.opacity = s.bg === 'video' && zahajeno ? 0 : 1;
+  if (w && (m === 'dram' || m === 'video')) {
+    if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
+    if (minule.id !== s.id || minule.step !== s.step || minule.flight !== s.flight || minule.pos !== s.pos) panel(s, w, f);
+    $('#diamanty').innerHTML = KROKY.map((_, i) => `<i class="${i <= s.step ? 'je' : ''}"></i>`).join('');
+    const n = $('#video-nabidka'); n.hidden = !w.video; if (w.video) n.lastElementChild.innerHTML = `${w.video.exact ? 'Video od Alkohol.cz' : 'Příbuzné video od Alkohol.cz'}<br><span>${esc(w.video.title)} · ${cas(w.video.sec)}</span>`;
+    $('#let').innerHTML = f ? `<em>${esc(f.name)}</em> · ${s.pos + 1}. z ${f.steps.length}` : '';
+    if (zahajeno) {
+      try { if (!stage) { const { Lahev } = await import('./lahev.js'); stage = stage || new Lahev($('#lahev')); } if (get().id === w.id) { await stage.ukaz(w); if (s.pour !== minule.pour && minule.id === s.id) stage.nalej(); } if (get().mode === 'video') stage.stop(); else if (get().mode === 'dram') stage.start(); }
+      catch (e) { window.__chyba = e; console.error(e); }
+    }
+  } else if (stage) setTimeout(() => { if (get().mode !== 'dram') stage.stop(); }, 1000);
+  if (m === 'uvod' && f && (minule.m !== 'uvod' || minule.flight !== s.flight)) $('#uvod').innerHTML = `<div class="kraj">${esc(f.reg)}</div><h1>${esc(f.name)}</h1><div class="pod">${esc(f.sub)}</div><p>${esc(f.intro)}</p><ol>${f.steps.map((x, i) => `<li><b>${i + 1}</b>${esc(W[x.id].name)}</li>`).join('')}</ol>`;
+  if (zahajeno) { hudba(s); ohen(s.mode === 'video' ? 0 : s.fire); }
+  if (m === 'video' && (minule.m !== 'video' || minule.id !== s.id)) { zavriVideo(); if (zahajeno && w.video) prehrajVideo(w); }
+  if (m !== 'video') zavriVideo();
+  minule = { ...s, m };
+}
+naStav(s => vykresli(s));
+
+/* Perličky z tvé sbírky během jazzu */
+let poradi = [];
+function perla() {
+  const s = get(), P = $('#perla'); if (!zahajeno || s.mode !== 'jazz') return P.classList.remove('je');
+  if (!poradi.length) poradi = [...D.whisky].sort(() => Math.random() - .5);
+  const w = poradi.pop(); P.querySelector('b').textContent = w.name; P.querySelector('p').textContent = w.trivia; P.classList.add('je'); setTimeout(() => P.classList.remove('je'), 16000);
+}
+setInterval(perla, 60000); naStav(s => { if (s.mode !== 'jazz') $('#perla').classList.remove('je'); });
+
+/* Spojení s ovládáním */
+const hlasStav = () => posliTv({ co: 'zivot', zahajeno, hraje: hudReady && hud.p.getPlayerState?.() === 1 });
+setInterval(hlasStav, 2000); hlasStav(); addEventListener('pagehide', () => posliTv({ co: 'konec' }));
+
+function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); document.documentElement.requestFullscreen?.().catch(() => {}); nactiYT(); minule = {}; vykresli(get()); setTimeout(perla, 9000); hlasStav(); }
+$('#start').onclick = zacni;
+addEventListener('keydown', e => {
+  if (!zahajeno) { if (e.key === 'Enter' || e.key === ' ') zacni(); return; }
+  const s = get(), w = W[s.id];
+  if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) dalsi(D.flights); else if (['ArrowLeft', 'PageUp'].includes(e.key)) zpet(D.flights);
+  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
+});
+let mt; addEventListener('mousemove', () => { document.body.classList.add('mys'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('mys'), 2500); });
+spustBar($('#bar'));

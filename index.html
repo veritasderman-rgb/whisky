@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whisky večer · ovládání</title>
+<link rel="icon" href="icons/ikona-192.png">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/ovladani.css">
+</head>
+<body>
+<header><h1>Whisky večer</h1><span id="tv-stav" role="status">Scéna není otevřená</span><button id="otevri" class="hl">Otevřít scénu pro TV</button><a href="katalog.html">Katalog pro iPad</a></header>
+<div class="plocha">
+<section class="leva">
+  <div class="zal" role="tablist"><button role="tab" data-z="sbirka" aria-selected="true">Sbírka</button><button role="tab" data-z="ochutnavky" aria-selected="false">Ochutnávky</button><button id="nahodna" style="margin-left:auto">Vyber za mě</button></div>
+  <div id="sbirka"><input id="hledej" type="search" placeholder="Hledat název, palírnu nebo chuť" aria-label="Hledat ve sbírce"><div class="filtry" id="filtry"></div><ul id="seznam"></ul></div>
+  <div id="ochutnavky" hidden></div>
+</section>
+<section class="prava">
+  <div id="ted"></div>
+  <fieldset id="hudba"><legend>Hudba</legend></fieldset>
+  <fieldset><legend>Zvuk a obraz</legend>
+    <label class="jezdec"><span>Hudba</span><input id="vol" type="range" min="0" max="100"><output></output></label>
+    <label class="jezdec"><span>Praskání krbu</span><input id="fire" type="range" min="0" max="100"><output></output></label>
+    <div class="rada"><button id="play"></button><button data-bg="video">Obraz z videa</button><button data-bg="scena">Vlastní scéna baru</button></div>
+  </fieldset>
+  <details class="navod"><summary>Jak to dostat na televizi</summary><ol><li>Klikni na „Otevřít scénu pro TV“. Otevře se druhé okno, v něm klikni na „Začít večer“.</li><li>V tom druhém okně: nabídka Chromu ⋮ → Odeslat, uložit a sdílet → Odeslat… → vyber Chromecast a zdroj „Odeslat kartu“.</li><li>Okno se scénou neminimalizuj, může být schované za ovládáním.</li><li>Přes HDMI stačí okno přetáhnout na televizi.</li></ol><p>Klávesy ve scéně: šipky = kroky, V = video, J = zpět k jazzu.</p></details>
+</section>
+</div>
+<div id="hlaska" role="status"></div>
+<script type="module" src="js/ovladani.js"></script>
+</body>
+</html>

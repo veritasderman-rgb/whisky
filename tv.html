@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Whisky večer · scéna pro TV</title>
+<link rel="icon" href="icons/ikona-192.png">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/tv.css">
+</head>
+<body>
+<canvas id="bar" class="vrstva"></canvas>
+<div id="hudba" class="vrstva"><div id="hudba-yt"></div></div>
+<div id="tma" class="vrstva"></div>
+<canvas id="lahev" class="vrstva"></canvas>
+<div id="perla"><b></b><p></p></div>
+<div id="let"></div>
+<main class="stred"><div class="kraj"></div><h1></h1><div class="puvod"></div><div class="panel"></div></main>
+<div class="kroky"><div id="diamanty" style="display:flex;gap:1vw"></div><div id="video-nabidka" hidden><b></b><div></div></div></div>
+<section id="uvod" class="vrstva"></section>
+<div id="video" class="vrstva"></div>
+<div id="hlaska" role="status"></div>
+<div id="start" class="vrstva"><h1>Whisky večer</h1><button>Začít večer</button><p>Klikni a pošli tuhle kartu přes Chromecast na televizi. Hudba i videa pak hrají z televize, ovládáš je z druhého okna.</p></div>
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>

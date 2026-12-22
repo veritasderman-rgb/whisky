@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Whisky katalog</title>
+<meta name="theme-color" content="#2A1913"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Whisky">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/ikona-180.png"><link rel="icon" href="icons/ikona-192.png">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/katalog.css">
+</head>
+<body>
+<nav class="lista"><h1>Whisky katalog</h1><output id="kde"></output><button id="b-och">Ochutnávky</button><button id="b-rej">Rejstřík</button></nav>
+<main id="pas" tabindex="0" aria-label="Karty, listuj do stran"></main>
+<dialog id="rejstrik"><form method="dialog"><input id="q" type="search" placeholder="Hledat název, palírnu nebo chuť" aria-label="Hledat v katalogu"><button type="button" data-x="kour" aria-pressed="false">S kouřem</button><button type="button" data-x="bez" aria-pressed="false">Bez kouře</button><button>Zavřít</button></form><div id="vysledky"></div></dialog>
+<dialog id="video"><div><span id="v-nazev"></span><button id="v-zavri">Zavřít</button></div><span id="v-ram"></span></dialog>
+<script type="module" src="js/katalog.js"></script>
+</body>
+</html>
