@@ -1,28 +1,57 @@
-// Společný stav ovládání a scény. Obě okna běží ve stejném prohlížeči,
-// domlouvají se přes BroadcastChannel a poslední stav drží localStorage.
+// Společný stav ovládání a scény. Okna ve stejném prohlížeči se domlouvají okamžitě přes
+// BroadcastChannel, telefon a iPad přes /api/stav (databáze). Bez serveru funguje jen první cesta.
 const KEY = 'whisky-stav';
 const ch = new BroadcastChannel('whisky');
 export const KROKY = ['Představení', 'Vůně', 'Chuť', 'Dozvuk', 'Odkud ta chuť', 'Historie', 'Perlička'];
-const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, music: 0, own: '', play: true, vol: 55, fire: 25, bg: 'video' };
+const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, let: 0, music: 0, own: '', play: true, vol: 55, fire: 25, bg: 'video', mapa: true, qr: false };
 
 let stav = { ...VYCHOZI };
 try { stav = { ...VYCHOZI, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 
-const posluchaci = [], tvPosluchaci = [];
+const posluchaci = [], tvPosluchaci = [], sitPosluchaci = [];
 export const get = () => stav;
+function prijmi(novy) { if (JSON.stringify(novy) === JSON.stringify(stav)) return; stav = novy; try { localStorage.setItem(KEY, JSON.stringify(stav)); } catch {} posluchaci.forEach(f => f(stav)); }
 export function set(zmena) {
-  stav = { ...stav, ...zmena };
-  try { localStorage.setItem(KEY, JSON.stringify(stav)); } catch {}
-  ch.postMessage({ t: 'stav', stav });
-  posluchaci.forEach(f => f(stav));
+  prijmi({ ...stav, ...zmena });
+  ch.postMessage({ t: 'stav', stav, zmena });
+  Object.assign(ceka, zmena); clearTimeout(casovac); casovac = setTimeout(odesli, 90);
 }
 export const naStav = f => { posluchaci.push(f); f(stav); };
 export const naTv = f => tvPosluchaci.push(f);
+export const naSit = f => sitPosluchaci.push(f);
 export const posliTv = zprava => ch.postMessage({ t: 'tv', ...zprava });
 ch.onmessage = ({ data }) => {
-  if (data.t === 'stav') { stav = data.stav; posluchaci.forEach(f => f(stav)); }
+  if (data.t === 'stav') { cizi = Date.now(); prijmi({ ...VYCHOZI, ...data.stav }); }
   if (data.t === 'tv') tvPosluchaci.forEach(f => f(data));
 };
+
+/* ---------- Síť ---------- */
+let ceka = {}, casovac, leti = false, verze = 0, cizi = 0, posledniZmena = Date.now(), chyby = 0, tvInfo = null, bezi = false;
+const sit = (o) => sitPosluchaci.forEach(f => f(o));
+async function volej(telo) {
+  const r = await fetch('/api/stav', telo ? { method: 'POST', body: JSON.stringify(telo), headers: { 'content-type': 'application/json' } } : { cache: 'no-store' });
+  if (r.status === 401) { location.href = '/prihlaseni.html'; throw 0; } if (!r.ok) throw r.status; return r.json();
+}
+function zpracuj(o) {
+  chyby = 0; if (o.v > verze) { const prvni = !verze; verze = o.v; if (!prvni || Object.keys(o.stav).length) { posledniZmena = Date.now(); if (!Object.keys(ceka).length) prijmi({ ...VYCHOZI, ...o.stav }); } }
+  sit({ ok: true, tv: o.tv, tvPred: o.tvPred, role: o.role });
+}
+async function odesli() {
+  if (!bezi || leti || !Object.keys(ceka).length) return; const z = ceka; ceka = {}; leti = true;
+  try { zpracuj(await volej({ zmena: z })); } catch (e) { if (chyby++ < 5) { ceka = { ...z, ...ceka }; setTimeout(odesli, 1200); } else ceka = {}; sit({ ok: false }); }
+  leti = false; if (Object.keys(ceka).length) setTimeout(odesli, 40);
+}
+export async function hlasTv(info) { if (!bezi) return; try { zpracuj(await volej({ tv: info })); } catch {} }
+// tv: ptá se pořád; ovládání jen když je vidět. Po delší pauze se ptá řidčeji.
+export function pripoj({ tv = false } = {}) {
+  if (bezi || location.protocol === 'file:') return; bezi = true; let t;
+  const tik = async () => {
+    clearTimeout(t); if (!tv && document.hidden) return;
+    if (!leti && !Object.keys(ceka).length && Date.now() - cizi > 700) { const v0 = verze; leti = true; try { const o = await volej(); if (v0 === verze) zpracuj(o); } catch { chyby++; sit({ ok: false }); } leti = false; if (Object.keys(ceka).length) odesli(); }
+    const klid = Date.now() - posledniZmena; t = setTimeout(tik, chyby > 3 ? 15000 : klid > 4 * 3600e3 ? 20000 : klid > 1800e3 ? 3000 : tv ? 900 : 1600);
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { posledniZmena = Math.max(posledniZmena, Date.now() - 1700e3); tik(); } }); tik();
+}
 
 // Kroky, které umí obě strany (tlačítka i klávesy)
 export function degustace(id, navic = {}) { set({ mode: 'dram', id, step: 0, flight: null, pos: 0, ...navic }); }

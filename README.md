@@ -1,6 +1,6 @@
 # Whisky večer
 
-Portál k domácí sbírce whisky. Čistý web bez sestavování: stačí ho nahrát na libovolný hosting (Vercel, GitHub Pages).
+Portál k domácí sbírce whisky. Běží na Vercelu bez sestavování, data drží Neon (Postgres). Bez přihlášení je vidět jen přihlašovací stránka.
 
 | Stránka | K čemu je |
 |---|---|
@@ -8,8 +8,21 @@ Portál k domácí sbírce whisky. Čistý web bez sestavování: stačí ho nah
 | `tv.html` | scéna pro televizi (Chromecast přes „Odeslat kartu“, nebo HDMI) |
 | `katalog.html` | katalog karet pro iPad, po přidání na plochu funguje i offline |
 
-Ovládání a scéna se domlouvají přes `BroadcastChannel`, musí proto běžet **ve stejném Chromu na stejném počítači**.
-Videa a hudba z YouTube potřebují adresu `http(s)://`. Otevření souboru z disku nestačí. Lokálně: `python3 -m http.server` a `http://localhost:8000`.
+## Nastavení na Vercelu
+
+| Proměnná | Hodnota |
+|---|---|
+| `DATABASE_URL` | připojení k databázi Neon, projekt `whisky` (tabulky jsou v `db/schema.sql`) |
+| `HESLO` | heslo do portálu, aspoň 10 znaků; jeho změna odhlásí všechna zařízení |
+
+Dokud `HESLO` chybí, portál nikoho nepustí dál.
+
+## Jak to drží pohromadě
+
+- Okna na jednom počítači se domlouvají hned přes `BroadcastChannel`, telefon a iPad přes `/api/stav`. Scéna se ptá zhruba jednou za vteřinu, po delší pauze řidčeji.
+- QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
+- Deník funguje i bez signálu, zápis se odešle po připojení.
+- Souřadnice palíren jsou v `js/mista.js`. Mapová data jsou z Natural Earth (volné dílo).
 
 ## Přidat lahev
 
@@ -19,10 +32,10 @@ Do `data/whisky.js` přidej položku do pole `whisky`:
 - `smoke` 0 až 3 (kouř kolem lahve a filtr), `shape` `tall`, `round`, `broad` nebo `flask`, `tint` barva whisky (jen pro kresbu)
 - `video` buď `null`, nebo `{ yt, sec, exact, title }`; jen z kanálu Alkohol.cz, `exact: false` = příbuzná whisky
 
-Po větší změně zvyš verzi `whisky-v1` v `sw.js`.
+Místo pro přelet nad mapou doplň do `js/mista.js`. Po větší změně zvyš číslo verze v `sw.js`.
 
 ## Klávesy ve scéně
 
-šipky nebo mezerník = kroky degustace, `V` = video, `J` nebo `Esc` = zpět k jazzu
+šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `J` nebo `Esc` = zpět k jazzu
 
-Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), 3D knihovna three.js (MIT).
+Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), three.js, qrcode-generator (MIT), d3-geo a topojson-client (ISC).

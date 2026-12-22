@@ -24,3 +24,5 @@ dialog{border:0;padding:0;background:#FBF7EE;color:var(--ink);width:min(880px,94
 #video{background:#000;width:min(1100px,96vw)}#video iframe{display:block;width:100%;aspect-ratio:16/9;border:0}#video div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#FBF7EE}
 :focus-visible{outline:3px solid #D9935A;outline-offset:2px}
 @media(max-width:560px){.lista h1{font-size:20px}.lista output{display:none}}
+.db{min-height:46px;padding:4px 16px;background:none;border:1px solid var(--R);border-radius:3px;color:var(--R);font-size:16.5px;white-space:nowrap;font-variant-numeric:lining-nums}
+.lista a{display:flex;align-items:center;min-height:44px;color:#F0E6D4;font-size:17px;padding:0 6px}@media(max-width:560px){.lista{gap:6px;padding-inline:10px}.lista h1{display:none}.lista a{margin-right:auto}}

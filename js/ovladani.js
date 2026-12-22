@@ -1,5 +1,7 @@
 import D from '../data/whisky.js';
-import { get, set, naStav, naTv, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
+import { nacti, naDenik, zapis, smaz, prumer, cislo, den } from './denik.js';
+import MISTA from './mista.js';
+import { get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const hlaska = t => { const h = $('#hlaska'); h.textContent = t; h.classList.add('je'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('je'), 5000); };
@@ -8,9 +10,15 @@ const hlaska = t => { const h = $('#hlaska'); h.textContent = t; h.classList.add
 let okno = null, posledni = 0, tv = {};
 $('#otevri').onclick = () => { okno = window.open('tv.html', 'whisky-tv', 'popup,width=1280,height=720'); if (!okno) hlaska('Chrome okno zablokoval. Povol vyskakovací okna, nebo otevři tv.html ručně.'); else okno.focus(); };
 naTv(z => { if (z.co === 'hlaska') return hlaska(z.text); if (z.co === 'konec') posledni = 0; else { posledni = Date.now(); tv = z; } stavTv(); });
-function stavTv() { const je = Date.now() - posledni < 7000, e = $('#tv-stav'); e.classList.toggle('je', je && tv.zahajeno); e.textContent = !je ? 'Scéna není otevřená' : !tv.zahajeno ? 'Scéna čeká na „Začít večer“' : tv.hraje ? 'Scéna běží, hudba hraje' : 'Scéna běží'; $('#otevri').classList.toggle('hl', !je); }
+let sit = null, hlaskaCas = Date.now(), pan = true;
+naSit(o => { if (o.ok) { sit = { ...o, cas: Date.now() }; if (o.tv?.hlaska && o.tv.hlaskaCas > hlaskaCas) { hlaskaCas = o.tv.hlaskaCas; if (Date.now() - posledni > 7000) hlaska(o.tv.hlaska); } if (pan !== (o.role === 'pan')) { pan = o.role === 'pan'; document.querySelectorAll('#qr,[data-z=denik]').forEach(e => e.hidden = !pan); } } else sit = { ok: false }; stavTv(); });
+function stavTv() {
+  const tady = Date.now() - posledni < 7000, dalku = sit?.ok && sit.tvPred !== null && sit.tvPred + (Date.now() - sit.cas) / 1000 < 40, z = tady ? tv : dalku ? sit.tv : {}, je = tady || dalku, e = $('#tv-stav');
+  e.classList.toggle('je', !!(je && z.zahajeno)); e.textContent = sit && !sit.ok ? 'Bez spojení se serverem' : !je ? 'Scéna není otevřená' : !z.zahajeno ? 'Scéna čeká na „Začít večer“' : z.hraje ? 'Scéna běží, hudba hraje' : 'Scéna běží'; $('#otevri').classList.toggle('hl', !je);
+}
 setInterval(stavTv, 2000);
 
+const nahoru = () => { if (innerWidth <= 820) scrollTo({ top: 0, behavior: 'smooth' }); };
 /* Sbírka */
 const skupiny = [...new Set(D.whisky.map(w => w.group))], F = { g: null, x: null };
 $('#filtry').innerHTML = skupiny.map(g => `<button data-g="${g}" aria-pressed="false">${g}</button>`).join('') + [['kour', 'S kouřem'], ['bez', 'Bez kouře'], ['video', 'S videem']].map(([k, t]) => `<button data-x="${k}" aria-pressed="false">${t}</button>`).join('');
@@ -21,12 +29,12 @@ function seznam() {
   const v = vyber(), s = get();
   $('#seznam').innerHTML = v.map(w => `<li class="${s.mode !== 'jazz' && s.id === w.id ? 'je' : ''}"><button data-id="${w.id}"><span class="c">${w.no}</span><b>${esc(w.name)}</b><span class="v">${w.video ? (w.video.exact ? 'video' : 'příbuzné video') : ''}</span><small>${esc(w.region)}, ${esc(w.abv)} · ${esc(w.profile)}</small></button></li>`).join('') || '<li style="padding:1em .35em;color:var(--dym)">Nic neodpovídá. Zkus zrušit filtr nebo kratší hledání.</li>';
 }
-$('#seznam').onclick = e => { const b = e.target.closest('[data-id]'); if (b) degustace(b.dataset.id); };
+$('#seznam').onclick = e => { const b = e.target.closest('[data-id]'); if (b) { degustace(b.dataset.id); nahoru(); } };
 $('#nahodna').onclick = () => { const v = vyber().filter(w => w.id !== get().id); if (v.length) degustace(v[Math.random() * v.length | 0].id); };
 
 /* Ochutnávky */
 $('#ochutnavky').innerHTML = D.flights.map(f => `<article><h3>${esc(f.name)}</h3><p>${esc(f.sub)}</p><ol>${f.steps.map(x => `<li>${esc(W[x.id].name)}</li>`).join('')}</ol><button class="hl" data-f="${f.id}">Spustit na TV</button></article>`).join('');
-$('#ochutnavky').onclick = e => { const b = e.target.closest('[data-f]'); if (b) ochutnavka(D.flights.find(f => f.id === b.dataset.f)); };
+$('#ochutnavky').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { ochutnavka(D.flights.find(f => f.id === b.dataset.f)); nahoru(); } };
 document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-z]').forEach(q => { const je = q === b; q.setAttribute('aria-selected', je); $('#' + q.dataset.z).hidden = !je; }); });
 
 /* Teď na TV */
@@ -37,13 +45,27 @@ function ted(s) {
   const texty = [f ? f.steps[s.pos].text : w.profile, w.nose, w.palate, w.finish, w.why, w.history, w.trivia], konec = s.step === KROKY.length - 1, pristi = f && s.pos < f.steps.length - 1 ? W[f.steps[s.pos + 1].id] : null;
   T.innerHTML = `<div class="co">${f ? `${esc(f.name)}, ${s.pos + 1}. z ${f.steps.length}` : 'Degustace'}</div><h2>${esc(w.name)}</h2><p class="n"><b>${KROKY[s.step]}:</b> ${esc(texty[s.step])}</p>
   <div class="rada">${KROKY.map((k, i) => `<button data-k="${i}" aria-pressed="${i === s.step && s.mode === 'dram'}">${k}</button>`).join('')}</div>
-  <div class="rada"><button data-a="zpet" ${s.mode === 'dram' && !s.step && !f ? 'disabled' : ''}>Zpět</button><button class="hl" data-a="dalsi" ${konec && !pristi && s.mode === 'dram' ? 'disabled' : ''}>${konec && pristi ? 'Další lahev: ' + esc(pristi.name) : 'Další'}</button><button data-a="nalit">Nalít znovu</button><button data-a="jazz">Zpět k jazzu</button></div>
+  <div class="rada hlavni"><button data-a="zpet" ${s.mode === 'dram' && !s.step && !f ? 'disabled' : ''}>Zpět</button><button class="hl" data-a="dalsi" ${konec && !pristi && s.mode === 'dram' ? 'disabled' : ''}>${konec && pristi ? 'Další lahev: ' + esc(pristi.name) : 'Další'}</button></div>
+  <div class="rada"><button data-a="zapsat">Zapsat do deníku</button><button data-a="nalit">Nalít znovu</button>${MISTA[w.id] ? '<button data-a="let">Mapa</button>' : ''}<button data-a="jazz">Zpět k jazzu</button></div>
   <div class="vid">${w.video ? (s.mode === 'video' ? '<button class="hl" data-a="stop">Ukončit video</button>' : '<button class="hl" data-a="video">Pustit video</button>') + `<span>${w.video.exact ? 'Alkohol.cz' : 'Alkohol.cz, příbuzné'}: ${esc(w.video.title)}, ${cas(w.video.sec)}</span>` : '<span>Alkohol.cz k téhle whisky ani palírně video nemá.</span>'}</div>`;
 }
 $('#ted').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) return set({ mode: 'dram', step: +b.dataset.k });
-  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }) })[b.dataset.a]?.();
+  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }), let: () => set({ mode: 'dram', step: 0, let: Date.now() }), zapsat: () => zapis(W[get().id]) })[b.dataset.a]?.();
 };
+
+/* Deník */
+let razeni = 'datum', zz = [];
+function denik() {
+  const E = $('#denik'), zn = zz.filter(z => W[z.whisky]); if (!zn.length) { E.innerHTML = '<p>Deník je zatím prázdný. První zápis uděláš u whisky, která je zrovna na televizi, nebo z karty v katalogu.</p>'; return; }
+  const sk = {}; zn.forEach(z => (sk[z.whisky] ||= []).push(z)); const por = Object.entries(sk).map(([id, l]) => ({ id, l, p: prumer(l) })).sort((a, b) => (b.p ?? 0) - (a.p ?? 0));
+  E.innerHTML = `<div class="filtry"><button data-r="datum" aria-pressed="${razeni === 'datum'}">Podle data</button><button data-r="znamka" aria-pressed="${razeni === 'znamka'}">Podle známky</button></div>` + (razeni === 'znamka'
+    ? `<ol class="zebricek">${por.map(x => `<li><b>${esc(W[x.id].name)}</b><span>${x.p === null ? 'bez známky' : cislo(x.p) + '/10'}, ${x.l.length}×</span></li>`).join('')}</ol>`
+    : zn.map(z => `<article data-id="${z.id}"><h3>${esc(W[z.whisky].name)}</h3><p>${den(z.datum)}${z.znamka ? `, <b>${z.znamka}/10</b>` : ''}${z.s_kym ? ', ' + esc(z.s_kym) : ''}${z.ceka ? ' (čeká na odeslání)' : ''}</p>${z.poznamka ? `<div>${esc(z.poznamka)}</div>` : ''}<div class="rada"><button data-u>Upravit</button><button data-s>Smazat</button></div></article>`).join(''));
+}
+naDenik(l => { zz = l; denik(); });
+$('#denik').onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) { razeni = b.dataset.r; return denik(); } const z = zz.find(x => x.id === b.closest('article').dataset.id); if ('u' in b.dataset) return zapis(W[z.whisky], z); if (b.dataset.s !== 'ano') { b.dataset.s = 'ano'; b.textContent = 'Opravdu smazat?'; setTimeout(() => { if (b.isConnected) { b.dataset.s = ''; b.textContent = 'Smazat'; } }, 4000); return; } if (!await smaz(z.id)) hlaska('Zápis se nepodařilo smazat, zkus to znovu.'); };
+$('#qr').onclick = () => set({ qr: !get().qr }); $('#mapa').onclick = () => set({ mapa: !get().mapa });
 
 /* Hudba */
 $('#hudba').insertAdjacentHTML('beforeend', D.music.map((m, i) => `<label class="volba"><input type="radio" name="m" value="${i}"><span>${m.title} <small>${m.note}</small></span></label>`).join('') + '<label class="volba"><input type="radio" name="m" value="own"><span>Vlastní odkaz z YouTube</span></label><div class="vlastni"><input id="own" aria-label="Odkaz na video nebo playlist z YouTube" placeholder="Odkaz na video nebo playlist"><button id="own-ok">Pustit</button></div>');
@@ -56,6 +78,6 @@ document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => set({ bg: 
 function obnov(s) {
   document.querySelectorAll('[name=m]').forEach(r => { r.checked = r.value === String(s.music); }); if (document.activeElement !== $('#own')) $('#own').value = $('#own').value || s.own;
   for (const k of ['vol', 'fire']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
-  $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
+  $('#qr').textContent = s.qr ? 'Schovat QR kód' : 'QR kód na TV'; $('#mapa').setAttribute('aria-pressed', s.mapa); $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
 }
-let klic; naStav(s => { ted(s); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv();
+let klic; naStav(s => { ted(s); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();

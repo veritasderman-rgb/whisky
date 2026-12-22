@@ -1,10 +1,14 @@
 import D from '../data/whisky.js';
-import { get, set, naStav, posliTv, naTv, KROKY, dalsi, zpet, cas, ytId } from './stav.js';
+import { get, set, naStav, posliTv, pripoj, hlasTv, KROKY, dalsi, zpet, cas, ytId } from './stav.js';
+import { Mapa } from './mapa.js';
+import MISTA, { ODKUD } from './mista.js';
+import qrcode from '../vendor/qrcode.mjs';
 import { spustBar, ohen } from './bar.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/ · /g, '\u00a0· ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let zahajeno = false, stage = null, minule = {}, hud = null, hudReady = false, vid = null, hlasit = 0;
 window.__chyba = null;
+let zprava = {}, posl = '', poslCas = 0;
 
 /* ---------- YouTube ---------- */
 const api = new Promise(ok => { window.onYouTubeIframeAPIReady = ok; });
@@ -37,7 +41,7 @@ async function prehrajVideo(w) {
 function zavriVideo() { if (vid) { try { vid.p.destroy(); } catch {} vid = null; setTimeout(() => { if (!vid) $('#video').innerHTML = ''; }, 700); } }
 
 /* ---------- Obraz ---------- */
-function hlaska(t) { const h = $('#hlaska'); h.textContent = t; h.classList.add('je'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('je'), 6000); posliTv({ co: 'hlaska', text: t }); }
+function hlaska(t) { const h = $('#hlaska'); h.textContent = t; h.classList.add('je'); clearTimeout(h.t); h.t = setTimeout(() => h.classList.remove('je'), 6000); posliTv({ co: 'hlaska', text: t }); zprava = { hlaska: t, hlaskaCas: Date.now() }; hlasSit(); }
 function panel(s, w, f) {
   const k = s.step, P = $('.panel');
   const velky = (l, t) => `<div class="stitek">${l}</div><p class="velky">${esc(t)}</p>`, text = (l, t) => `<div class="stitek">${l}</div><p class="text">${esc(t)}</p>`;
@@ -46,9 +50,21 @@ function panel(s, w, f) {
     : k === 1 ? velky('Vůně', w.nose) : k === 2 ? velky('Chuť', w.palate) : k === 3 ? velky('Dozvuk', w.finish)
     : k === 4 ? text('Odkud ta chuť', w.why) : k === 5 ? text('Historie', w.history) : text('Perlička', w.trivia);
 }
+async function ukazLahev(w, nalej) {
+  try { if (!stage) { const { Lahev } = await import('./lahev.js'); stage = stage || new Lahev($('#lahev')); } if (letim || get().id !== w.id) return; await stage.ukaz(w); if (nalej) stage.nalej(); if (get().mode === 'video') stage.stop(); else if (get().mode === 'dram') stage.start(); }
+  catch (e) { window.__chyba = e; console.error(e); }
+}
+const mapa = new Mapa($('#mapa')); let letim = false, letC = 0, naposled = null, odkud = Object.assign([...ODKUD], { start: true });
+function konecLetu() { if (!letim) return; letim = false; mapa.zrus(); document.body.classList.remove('mapa'); }
+async function prelet(w, misto) {
+  const stejne = !odkud.start && Math.hypot(odkud[0] - misto[0], odkud[1] - misto[1]) < .004, z = stejne ? Object.assign([...misto.slice(0, 2)], { start: true }) : odkud;
+  const moje = ++letC; naposled = w.id; letim = true; odkud = [misto[0], misto[1]]; stage?.stop(); $('#mapa-popis').innerHTML = `<div class="kraj">${esc(w.region)}</div><h1>${esc(w.name)}</h1><p>${esc(w.foot)}</p>`; document.body.classList.add('mapa');
+  await mapa.let(z, misto); if (moje !== letC || !letim || get().id !== w.id) return;
+  { konecLetu(); if (get().mode === 'dram') ukazLahev(w); }
+}
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' ? s.mode : 'jazz';
-  document.body.className = (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '');
+  document.body.className = (letim ? 'mapa ' : '') + (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '');
   $('#hudba').style.opacity = s.bg === 'video' ? 1 : 0; $('#bar').style.opacity = s.bg === 'video' && zahajeno ? 0 : 1;
   if (w && (m === 'dram' || m === 'video')) {
     if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
@@ -57,10 +73,11 @@ async function vykresli(s) {
     const n = $('#video-nabidka'); n.hidden = !w.video; if (w.video) n.lastElementChild.innerHTML = `${w.video.exact ? 'Video od Alkohol.cz' : 'Příbuzné video od Alkohol.cz'}<br><span>${esc(w.video.title)} · ${cas(w.video.sec)}</span>`;
     $('#let').innerHTML = f ? `<em>${esc(f.name)}</em> · ${s.pos + 1}. z ${f.steps.length}` : '';
     if (zahajeno) {
-      try { if (!stage) { const { Lahev } = await import('./lahev.js'); stage = stage || new Lahev($('#lahev')); } if (get().id === w.id) { await stage.ukaz(w); if (s.pour !== minule.pour && minule.id === s.id) stage.nalej(); } if (get().mode === 'video') stage.stop(); else if (get().mode === 'dram') stage.start(); }
-      catch (e) { window.__chyba = e; console.error(e); }
+      const misto = MISTA[w.id], znovu = s.let !== minule.let && minule.id === s.id;
+      if (m === 'dram' && misto && s.step === 0 && (znovu || (s.mapa && naposled !== s.id))) prelet(w, misto);
+      else if (!letim || s.step !== 0 || m !== 'dram' || naposled !== s.id) { konecLetu(); ukazLahev(w, s.pour !== minule.pour && minule.id === s.id); }
     }
-  } else if (stage) setTimeout(() => { if (get().mode !== 'dram') stage.stop(); }, 1000);
+  } else { konecLetu(); if (stage) setTimeout(() => { if (get().mode !== 'dram') stage.stop(); }, 1000); }
   if (m === 'uvod' && f && (minule.m !== 'uvod' || minule.flight !== s.flight)) $('#uvod').innerHTML = `<div class="kraj">${esc(f.reg)}</div><h1>${esc(f.name)}</h1><div class="pod">${esc(f.sub)}</div><p>${esc(f.intro)}</p><ol>${f.steps.map((x, i) => `<li><b>${i + 1}</b>${esc(W[x.id].name)}</li>`).join('')}</ol>`;
   if (zahajeno) { hudba(s); ohen(s.mode === 'video' ? 0 : s.fire); }
   if (m === 'video' && (minule.m !== 'video' || minule.id !== s.id)) { zavriVideo(); if (zahajeno && w.video) prehrajVideo(w); }
@@ -79,16 +96,25 @@ function perla() {
 setInterval(perla, 60000); naStav(s => { if (s.mode !== 'jazz') $('#perla').classList.remove('je'); });
 
 /* Spojení s ovládáním */
-const hlasStav = () => posliTv({ co: 'zivot', zahajeno, hraje: hudReady && hud.p.getPlayerState?.() === 1 });
+const hraje = () => !!hudReady && hud.p.getPlayerState?.() === 1;
+function hlasSit() { if (!zahajeno) return; const i = { zahajeno, hraje: hraje(), ...zprava }, k = JSON.stringify(i); if (k === posl && Date.now() - poslCas < 15000) return; posl = k; poslCas = Date.now(); hlasTv(i); }
+const hlasStav = () => { posliTv({ co: 'zivot', zahajeno, hraje: hraje() }); hlasSit(); };
 setInterval(hlasStav, 2000); hlasStav(); addEventListener('pagehide', () => posliTv({ co: 'konec' }));
 
-function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); document.documentElement.requestFullscreen?.().catch(() => {}); nactiYT(); minule = {}; vykresli(get()); setTimeout(perla, 9000); hlasStav(); }
+function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); document.documentElement.requestFullscreen?.().catch(() => {}); nactiYT(); minule = {}; pripoj({ tv: true }); vykresli(get()); setTimeout(perla, 9000); hlasStav(); qr(); }
 $('#start').onclick = zacni;
 addEventListener('keydown', e => {
   if (!zahajeno) { if (e.key === 'Enter' || e.key === ' ') zacni(); return; }
   const s = get(), w = W[s.id];
   if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) dalsi(D.flights); else if (['ArrowLeft', 'PageUp'].includes(e.key)) zpet(D.flights);
-  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
+  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
 });
+/* QR kód pro telefon a iPad */
+let qrDo = 0;
+async function qr() {
+  try { const r = await fetch('/api/par', { method: 'POST' }); if (!r.ok) return; const { k } = await r.json(), q = qrcode(0, 'M'); q.addData(`${location.origin}/api/spojit?k=${k}`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; qrDo = Date.now() + 90000; ukazQr(get()); setTimeout(() => ukazQr(get()), 90500); setTimeout(qr, 11 * 3600e3); } catch {}
+}
+const ukazQr = s => $('#qr').classList.toggle('je', !!$('#qr').dataset.je && s.mode !== 'video' && (s.qr || (s.mode === 'jazz' && Date.now() < qrDo)));
+naStav(ukazQr);
 let mt; addEventListener('mousemove', () => { document.body.classList.add('mys'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('mys'), 2500); });
 spustBar($('#bar'));
