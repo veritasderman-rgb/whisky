@@ -84,6 +84,7 @@ export class Zatisi {
     if (this.ud || !this.je) return; const m = new Date().getMonth(), d = new Date().getDate();
     if (!k) { if (!this.balik?.length) { this.balik = ['jiskry', 'zarovka', 'auto', 'jiskry', 'postava', 'postava', ...Object.keys(KLIPY).filter(x => x !== 'postava')].filter(x => HOTOVE.has(x)); for (let i = this.balik.length; i-- > 1;) { const n = Math.floor(Math.random() * (i + 1)); [this.balik[i], this.balik[n]] = [this.balik[n], this.balik[i]]; } } k = this.balik.pop(); if (k === 'darek' && !(m === 11 || (m === 0 && d < 7))) return this.udalost(); }
     if (k !== 'jiskry' && k !== 'zarovka' && k !== 'auto') this.naScenku?.(k);
+    if (this.fronta === k) this.fronta = null; // jednou ťuknuto, jednou zahráno
     const u = this.ud = { k, t0: this.t, x: .2 + Math.random() * .6, s: Math.random() };
     if (k === 'nalev' || KLIPY[k]) { u.klip = k === 'nalev' ? { v: NALEV, typ: 1 } : KLIPY[k]; let jm = k; if (k === 'nalev') jm = 'nalev_' + this.lahev; if (k === 'postava') { u.zpet = this.mezera > .5; if (u.zpet) jm = 'postava_zpet'; const na = u.zpet ? (Math.random() < .5 ? 'vecer' : LAHVE[2]) : LAHVE[1]; u.na = na; obr(`zatisi/lahve/${na}.webp`).then(o => { this.nahraj(15, o); u.lahevJe = true; }).catch(() => {}); } this.pust(u, jm); }
   }
