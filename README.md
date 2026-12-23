@@ -23,7 +23,7 @@ Dokud `HESLO` chybí, portál nikoho nepustí dál.
 - QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
 - Deník funguje i bez signálu, zápis se odešle po připojení.
 - `data/tahaky.js`: tahák pro hostitele ke každé whisky (první věta, historka, chuť, závěr). Otevírá se tlačítkem Tahák v ovládání a v katalogu, na televizi se neukazuje. Nová whisky funguje i bez něj.
-- `zatisi/`: zátiší podle domácího baru jako pozadí k jazzu (tlačítko Zátiší u krbu). Světla z Blenderu (`nastroje/lahve/zatisi.py`) skládá a plameny počítá `js/zatisi.js`, žádná smyčka se neopakuje.
+- `zatisi/`: zátiší podle domácího baru jako pozadí k jazzu (tlačítko Zátiší u krbu). Světla z Blenderu (`nastroje/lahve/zatisi.py`) skládá a plameny počítá `js/zatisi.js`, žádná smyčka se neopakuje. Jednou za 1,5 až 3 minuty se něco stane (jiskry, žárovka, sklenka, kniha, auto), whisky ve sklence ubývá asi 7 minut a pak se dolije. Klávesa E na televizi událost vyvolá hned.
 - Po minutě bez ovládání text na televizi ustoupí (klidový režim), vrátí ho jakýkoli příkaz nebo myš.
 - Whisky se do večera započítá po 45 vteřinách na obrazovce, nebo když se u ní jde na další krok. Večer se uzavře tlačítkem, nebo sám po 8 hodinách bez další whisky. Vítěz se počítá ze známek v deníku od začátku večera.
 - Souřadnice palíren jsou v `js/mista.js`. Mapová data jsou z Natural Earth (volné dílo).

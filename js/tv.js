@@ -143,7 +143,7 @@ addEventListener('keydown', e => {
   if (!zahajeno) { if (e.key === 'Enter' || e.key === ' ') zacni(); return; }
   const s = get(), w = W[s.id];
   if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) dalsi(D.flights); else if (['ArrowLeft', 'PageUp'].includes(e.key)) zpet(D.flights);
-  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'k') set({ mode: 'konec' }); else if (e.key === 'f') celaObr(); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
+  else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'k') set({ mode: 'konec' }); else if (e.key === 'f') celaObr(); else if (e.key === 'e') zat?.udalost(); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
 });
 /* QR kód pro telefon a iPad */
 let qrDo = 0;

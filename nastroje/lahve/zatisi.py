@@ -4,7 +4,7 @@ K=os.path.dirname(os.path.abspath(__file__)); src=open(os.path.join(K,'render.py
 exec(src[:src.index('# ---- scéna')]); exec(src[src.index('def drevo():'):src.index("mesh('stul'")]); exec(src[src.index('def zakoduj('):src.index('VYREZ=')])
 W,H=2048,1152; S.render.resolution_x=int(W*SC); S.render.resolution_y=int(H*SC)
 import random; rnd=random.Random(11)
-SK={k:[] for k in ('lampy','zaklad','f1','f2','f3','maska')}
+SK={k:[] for k in ('lampy','zaklad','f1','f2','f3','maska','a1','a2','a3','a4','a5')}
 def plocha(sk,loc,cil,sx,sy,en,barva):
     l=bpy.data.lights.new('l','AREA'); l.shape='RECTANGLE'; l.size=sx; l.size_y=sy; l.energy=en; l.color=lin(barva); o=bpy.data.objects.new('l',l); col.objects.link(o); o.location=loc; o.rotation_euler=(Vector(cil)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_transmission=not sk.startswith('f'); SK[sk].append(o); return o
 def bod(sk,loc,en,barva,r=.15):
@@ -119,17 +119,22 @@ def tumbler(x,y,hl_=.34):
     R=.38; P=[(.05,.0),(R-.05,.004),(R-.01,.03),(R,.09),(R+.015,.8),(R+.012,.86),(R-.012,.866),(R-.024,.84),(R-.036,.2),(R-.09,.15),(.02,.14)]; v,f=plast(dict(TV['klasik'],sec='round',dy=1,z1=90,z2=91),P); a=mesh('tumb',v,f,sklo('tumb',1.5)); T=[min(.95,x_**.75*k) for x_,k in zip(lin('#b8660f'),(1.2,1,.75))]
     v,f=plast(dict(TV['klasik'],sec='round',dy=1,z1=90,z2=91),[(.03,.1385),(R-.09,.1475),(R-.034,.2),(R-.030,hl_+.006),(R-.05,hl_)]); b=mesh('tw',v,f,sklo('tw',1.36,T,.6)); 
     for o in (a,b): o.location=(x,y,0)
-tumbler(-.75,-.55)
+    return a,b
+TU=tumbler(-.75,-.55)
+KN={}
 for j,(bb,bw,bh,rz) in enumerate((('#4a231b',2.1,.34,.22),('#2c3d33',1.8,.27,.05))):
     m,_,_=bsdf('stara',Base_Color=(*lin(bb),1),Roughness=.5); pa,_,_=bsdf('papir',Base_Color=(*lin('#cdb98f'),1),Roughness=.85); z0=j*.345
     for a,b_,mm in (((-bw/2,-.7,z0),(bw/2,.7,z0+.035),m),((-bw/2,-.7,z0+bh-.035),(bw/2,.7,z0+bh),m),((-bw/2,-.7,z0),(-bw/2+.05,.7,z0+bh),m),((-bw/2+.04,-.65,z0+.03),(bw/2-.05,.65,z0+bh-.03),pa)):
-        o=kvadr('stara',a,b_,mm,.012); o.location=(-3.0,1.5,.002); o.rotation_euler=(0,0,rz)
+        o=kvadr('stara',a,b_,mm,.012); KN.setdefault(j,[]).append(o); o.location=(-3.0,1.5,.002); o.rotation_euler=(0,0,rz)
 kor,_,_=bsdf('korek2',Base_Color=(*lin('#b98a58'),1),Roughness=.85); rotace([(.10,-.17),(.11,-.16),(.11,.16),(.10,.17)],kor,(1.35,-1.15,.111),(math.pi/2,0,.7))
+# --- světla auta, která okénkem přejedou po stěně
+for i,xx in enumerate((-8,-4,0,4,8)):
+    o=plocha(f'a{i+1}',(-xx*.25,-9,5.4),(xx,YS,3.4),1.5,.6,900,'#dfe4f2'); o.data.spread=math.radians(38)
 # --- základní světla
 plocha('zaklad',(-6.5,-5.5,6.5),(0,1,.8),3.5,3.5,270,'#ffd2a0'); plocha('zaklad',(0,6.5,8.5),(1,3,0),7,2,130,'#ffc489'); plocha('zaklad',(4,3,8.2),(4,YS,2.5),8,2,230,'#ffd9ae'); plocha('zaklad',(-6,3,8),(-6,YS,2),6,2,130,'#ffe2bd')
 def karta(n,sila,loc,sc):
-    i=src.index('def karta(n,sila):'); ns=dict(globals()); exec(src[i:src.index("z=karta('prosvit'")],ns); x=ns['karta'](n,sila); x.location=loc; x.scale=sc
-karta('k1',2.3,(.62,2.0,.85),(1.35,1,2.1)); karta('k2',1.9,(2.05,1.0,.42),(.85,1,.5)); karta('k3',1.2,(-.8,.8,.3),(.9,1,.36))
+    i=src.index('def karta(n,sila):'); ns=dict(globals()); exec(src[i:src.index("z=karta('prosvit'")],ns); x=ns['karta'](n,sila); x.location=loc; x.scale=sc; return x
+karta('k1',2.3,(.62,2.0,.85),(1.35,1,2.1)); K2=karta('k2',1.9,(2.05,1.0,.42),(.85,1,.5)); K3=karta('k3',1.2,(-.8,.8,.3),(.9,1,.36))
 karta('k4',.75,(5.7,YS-.12,4.25),(11.6,1,2.3)); plocha('zaklad',(3.2,-8,3.2),(.5,.5,1),2,2,190,'#ffd6a6')
 S.world=bpy.data.worlds.new('w'); S.world.use_nodes=True; S.world.node_tree.nodes['Background'].inputs[0].default_value=(.0035,.0032,.003,1)
 cam=bpy.data.cameras.new('k'); co=bpy.data.objects.new('k',cam); col.objects.link(co); S.camera=co; cam.sensor_width=36; cam.lens=50.5; co.location=(.35,-13,2.35); mi=Vector((.35,0,1.76)); co.rotation_euler=(mi-co.location).to_track_quat('-Z','Y').to_euler(); cam.dof.use_dof=True; cam.dof.focus_distance=(Vector((1.4,0,1))-co.location).length; cam.dof.aperture_fstop=float(opt.get('f',.21)); cam.dof.aperture_blades=0
@@ -138,6 +143,35 @@ for n in SK:
     if 'jen' not in opt or n in opt['jen'].split(','): 
         if n=='maska': S.world.node_tree.nodes['Background'].inputs[1].default_value=0
         t0=time.time(); render(os.path.join(VEN,n),n) if n not in ('f1','f2','f3') else render(os.path.join(VEN,n),n); print('HOTOVO',n,round(time.time()-t0,1),flush=True)
+# stejný výřez s prázdnou přední sklenkou, kvůli dolévání
+if 'prazdna' in opt.get('jen','prazdna'):
+    g1[1].hide_render=True; K2.location.z=-9; S.world.node_tree.nodes['Background'].inputs[1].default_value=1
+    for n in ('lampy','zaklad','f1','f2','f3'): render(os.path.join(VEN,'p_'+n),n,(1290/2048,1486/2048,(1152-1080)/1152,(1152-660)/1152))
+    print('HOTOVO prazdna',flush=True)
+# pohyby: sklenka se posune, vrchní kniha odjede ze stolu (40 snímků, stálá světla a oheň zvlášť)
+if 'pohyb' in opt.get('jen','pohyb'):
+    S.world.node_tree.nodes['Background'].inputs[1].default_value=1; g1[1].hide_render=False; SK['stale']=SK['lampy']+SK['zaklad']; SK['ohne']=SK['f1']+SK['f2']+SK['f3']; N_=40
+    def rend(ven,sk,v):
+        for os_ in SK.values():
+            for o in os_: o.hide_render=True
+        ven_=SK.copy(); jen=SK[sk]
+        for o in jen: o.hide_render=False
+        S.render.use_border=S.render.use_crop_to_border=True; x0,x1,y0,y1=v; S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=x0/2048,x1/2048,(1152-y1)/1152,(1152-y0)/1152
+        S.render.filepath=ven+'.exr'; bpy.ops.render.render(write_still=True); zakoduj(ven+'.exr',ven+'.webp')
+    C.samples=int(opt.get('spp2',200)); em=lambda t:t*t*t*(t*(6*t-15)+10)
+    k3x=K3.location.x
+    for i in range(N_):
+        e=em(i/(N_-1)); 
+        for o in TU: o.location.x=-.75-.70*e; o.rotation_euler.z=.5*e
+        K3.location.x=k3x-.70*e
+        for sk in ('stale','ohne'): rend(os.path.join(VEN,f's_{sk}_{i:02d}'),sk,(490,890,760,1100))
+    for o in TU: o.location.x=-.75; o.rotation_euler.z=0
+    K3.location.x=k3x
+    for i in range(N_):
+        t=i/(N_-1); e=t*t*(1.6-.6*t)
+        for o in KN[1]: o.location.x=-3.0-3.5*e; o.location.z=.002+.10*min(1,t*7)*(1 if t<.97 else 1); o.rotation_euler.z=.05+.35*e
+        for sk in ('stale','ohne'): rend(os.path.join(VEN,f'k_{sk}_{i:02d}'),sk,(0,600,720,1040))
+    print('HOTOVO pohyb',flush=True)
 # hloubka pro jemný posun kamery
 if 'jen' not in opt or 'hloubka' in opt['jen']:
     m,t,o=mat('hl'); N=t.nodes; cd=N.new('ShaderNodeCameraData'); mr=N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=9; mr.inputs['From Max'].default_value=25.5; mr.inputs['To Min'].default_value=1; mr.inputs['To Max'].default_value=0; e=N.new('ShaderNodeEmission'); t.links.new(cd.outputs['View Z Depth'],mr.inputs[0]); t.links.new(mr.outputs[0],e.inputs[0]); t.links.new(e.outputs[0],o.inputs[0]); S.view_layers[0].material_override=m; C.samples=48; render(os.path.join(VEN,'hloubka'),'maska')
