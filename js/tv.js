@@ -6,6 +6,7 @@ import { vecer, souhrn, sklonuj, ZEME } from './souhrn.js';
 import { cislo } from './denik.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { spustBar, ohen } from './bar.js';
+import { povol } from './zvuky.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/ · /g, '\u00a0· ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let zahajeno = false, stage = null, minule = {}, hud = null, hudReady = false, vid = null, hlasit = 0;
@@ -92,7 +93,7 @@ async function konecVecera(s) {
 let trik = null, zat = null, zatT, zatNe = false;
 async function pozadi(je) {
   clearTimeout(zatT); const c = $('#zatisi'); c.dataset.je = je ? 1 : ''; if (!je) { c.style.opacity = 0; zatT = setTimeout(() => zat?.stop(), 1700); return; }
-  try { if (!zat && !zatNe) { const { Zatisi } = await import('./zatisi.js'); zat ??= new Zatisi(c); zat.naScenku = () => { $('#perla').classList.remove('je'); }; } if (!zat) throw 0; await zat.pripraveno; if (c.dataset.je) { zat.start(); c.style.opacity = 1; if (trik) { zat.spust(trik); trik = null; } } } catch (e) { zatNe = true; if (e) console.error(e); $('#bar').style.opacity = 1; }
+  try { if (!zat && !zatNe) { const { Zatisi } = await import('./zatisi.js'); zat ??= new Zatisi(c); zat.hlasitost = () => get().zvuk; zat.naScenku = () => { $('#perla').classList.remove('je'); }; } if (!zat) throw 0; await zat.pripraveno; if (c.dataset.je) { zat.start(); c.style.opacity = 1; if (trik) { zat.spust(trik); trik = null; } } } catch (e) { zatNe = true; if (e) console.error(e); $('#bar').style.opacity = 1; }
 }
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
@@ -139,7 +140,7 @@ setInterval(hlasStav, 2000); hlasStav(); addEventListener('pagehide', () => posl
 
 const pomer = () => innerWidth / innerHeight, celaObr = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
 const siroke = () => { $('#start .siroke').hidden = pomer() < 1.95; }; addEventListener('resize', siroke); siroke(); addEventListener('dblclick', () => { if (zahajeno) celaObr(); });
-function zacni() { if (zahajeno) return; zahajeno = true; $('#start').classList.add('pryc'); if (!(pomer() < 1.95 && screen.width / screen.height > 2)) celaObr(); nactiYT(); minule = {}; pripoj({ tv: true }); vykresli(get()); probud(); setTimeout(perla, 9000); hlasStav(); qr(); }
+function zacni() { if (zahajeno) return; zahajeno = true; povol(); $('#start').classList.add('pryc'); if (!(pomer() < 1.95 && screen.width / screen.height > 2)) celaObr(); nactiYT(); minule = {}; pripoj({ tv: true }); vykresli(get()); probud(); setTimeout(perla, 9000); hlasStav(); qr(); }
 $('#start').onclick = zacni;
 addEventListener('keydown', e => {
   if (!zahajeno) { if (e.key === 'Enter' || e.key === ' ') zacni(); return; }

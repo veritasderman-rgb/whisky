@@ -85,7 +85,7 @@ $('#hudba').insertAdjacentHTML('beforeend', D.music.map((m, i) => `<label class=
 const vlastni = () => { if (!ytId($('#own').value)) { hlaska('Tohle nevypadá jako odkaz na YouTube.'); obnov(get()); return; } set({ own: $('#own').value.trim(), music: 'own', play: true }); };
 $('#hudba').onchange = e => { if (e.target.name !== 'm') return; e.target.value === 'own' ? vlastni() : set({ music: +e.target.value, play: true }); };
 $('#own-ok').onclick = e => { e.preventDefault(); vlastni(); };
-for (const k of ['vol', 'fire']) $('#' + k).oninput = e => set({ [k]: +e.target.value });
+for (const k of ['vol', 'fire', 'zvuk']) $('#' + k).oninput = e => set({ [k]: +e.target.value });
 $('#play').onclick = () => set({ play: !get().play });
 document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => set({ bg: b.dataset.bg }));
 /* Scénky u krbu */
@@ -98,7 +98,7 @@ let trikT; $('#scenky').onclick = e => {
 };
 function obnov(s) {
   document.querySelectorAll('[name=m]').forEach(r => { r.checked = r.value === String(s.music); }); if (document.activeElement !== $('#own')) $('#own').value = $('#own').value || s.own;
-  for (const k of ['vol', 'fire']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
+  for (const k of ['vol', 'fire', 'zvuk']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
   $('#qr').textContent = s.qr ? 'Schovat QR kód' : 'QR kód na TV'; $('#mapa').setAttribute('aria-pressed', s.mapa); $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
 }
 let klic; naStav(s => { ted(s); dalsiTahak(W[s.id]); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();

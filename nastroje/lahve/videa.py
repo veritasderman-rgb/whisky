@@ -9,7 +9,7 @@ def ff(jm,w,h,fps,snimky,crf=20,zpet=False):
     p.stdin.close(); assert p.wait()==0; print(jm,w,h,os.path.getsize(OUT+jm+'.mp4')//1024,'kB',flush=True)
 def sude(a): return a[:a.shape[0]//2*2,:a.shape[1]//4*4]
 def pul(a): h,w=a.shape[0]//2*2,a.shape[1]//2; v=w//2*2; return np.concatenate([a[:h,:v],a[:h,w:w+v]],1)
-S0=lo('zat/lampy.webp')+lo('zat/zaklad.webp'); F0=sum(lo(f'zat/f{i}.webp') for i in(1,2,3)); R={'nalev':(620,1520,90,1110),'sklenka':(480,900,740,1110),'kniha':(0,620,700,1060)}
+S0=lo('zat/lampy.webp')+lo('zat/zaklad.webp'); F0=sum(lo(f'zat/f{i}.webp') for i in(1,2,3)); R={'nalev':(620,1520,90,1110),'sklenka':(480,900,740,1110),'kniha':(0,620,700,1060),'lochneska':(600,940,560,1110)}
 def zaklad(j):
     s,f=S0.copy(),F0.copy()
     if j.startswith('nalev_'):

@@ -124,7 +124,7 @@ def kapalina_(vf,M,objem=None,rovina=None,sklon=(0,0),mt_=None,jm='kap'):
     b=rez(rovina); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(me); b.free(); zak.free(); hrana=[abs(p.normal.dot(n))<.999 for p in me.polygons]; me.polygons.foreach_set('use_smooth',hrana); o=bpy.data.objects.new(jm,me); col.objects.link(o); me.materials.append(mt_); TMP.append(o); return o,rovina
 def objem_(vf,h):
     b=bmesh.new(); me=bpy.data.meshes.new('t'); me.from_pydata(vf[0],[],vf[1]); b.from_mesh(me); g=bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0,h),plane_no=(0,0,1),clear_outer=True); bmesh.ops.holes_fill(b,edges=[x for x in g['geom_cut'] if isinstance(x,bmesh.types.BMEdge)],sides=0); v=abs(b.calc_volume()); b.free(); bpy.data.meshes.remove(me); return v
-def plny(jm,delka,v,fn,spp=112,po=None,od=0,vzdy=False):
+def plny(jm,delka,v,fn,spp=112,po=None,od=0,vzdy=False,do=None):
     if not (vzdy or chci(jm)): return
     FPS=30
     S.render.film_transparent=False; stul=bpy.data.objects['stul']; stul.is_shadow_catcher=False; vid={}
@@ -133,7 +133,7 @@ def plny(jm,delka,v,fn,spp=112,po=None,od=0,vzdy=False):
     for o in POPREDI: o.visible_shadow=not o.name.startswith(('k1','k2','k3')); o.visible_diffuse=o.visible_shadow
     for o in (K1,K2,K3): o.visible_shadow=o.visible_diffuse=False
     sl=os.path.join(VEN,jm); os.makedirs(sl,exist_ok=True); N=int(delka*FPS); C.samples=spp; t0=time.time(); S.render.resolution_percentage=100
-    for i in range(od,N,KROK):
+    for i in range(max(od,int(opt.get('od',0))),min(N,int(opt.get('do',9999))),KROK):
         if os.path.exists(os.path.join(sl,f'{i:04d}_o.webp')): continue
         fn(i/FPS)
         for k,sk in (('s',SK['lampy']+SK['zaklad']),('o',SK['f1']+SK['f2']+SK['f3'])): pul(os.path.join(sl,f'{i:04d}_{k}'),v,sk)
@@ -182,7 +182,6 @@ def nalevani(id):
     T0,T1,T2,T3,T4,T5=.35,1.75,2.75,5.05,5.75,7.25 # zvednutí, nad sklenkou, teče, konec, zpět, na stole
     def poloha(t):
         kam=us(t,T0,T1)-us(t,T4,T5-.12); zv=sm((t-T0)/.75)-sm((t-(T5-.95))/.83); nak=TH*(.62*us(t,T0+.45,T1+.1)+.38*us(t,T1-.05,T2))-TH*(.32*us(t,T3-.12,T3+.35)+.68*us(t,T3+.25,T5-.55))
-        gl=.012*math.sin((t-T2)*2*math.pi*4.2)*(T2<t<T3); nak+=gl
         R=Matrix.Rotation(nak,4,'Y')@Matrix.Rotation(-.10*(1-kam),4,'Z'); stoj=L0+Vector((0,0,.95*zv)); hrd=cil-(R@SC_@ret); p=stoj*(1-kam)+hrd*kam
         dos=t-T5+.12; 
         if dos>0: p=L0+Vector((0,0,.012*abs(pruz(dos,3.2,9))))
@@ -207,21 +206,23 @@ def nalevani(id):
         zap=T2-.02; lip=M@Vector((rn-.012,0,z3)); g_=98; doba=math.sqrt(2*max(.05,lip.z-.36)/g_)
         plni=us(t,zap+.12,T3+.14); u_=(t-zap-.1)/(T3-T2+.05); hl=HL0+(HL1-HL0)*max(0,min(1,u_))**.62; tece=zap<t<T3+doba
         fi=max(0,(hl-HL0)/(HL1-HL0)) if t>zap+.1 else 0; K2.location=(2.05,1.0,(.33+.10*fi) if fi>.02 else -9); K2.scale=(.85*(.4+.6*fi),1,.02+.48*fi)
-        vlna=.020*math.sin(t*31)*(tece)*1.0+.05*pruz(t-T3-.1,2.6,2.2); 
-        if t>zap+.10: kapalina_(GV,Matrix.Translation((1.95,-.35,0)),rovina=hl+.004*math.sin(t*24)*tece,sklon=(vlna,.6*vlna),mt_=WH)
+        vlna=.007*math.sin(t*9.5)*(tece)+.022*pruz(t-T3-.1,1.5,2.4); 
+        if t>zap+.10: kapalina_(GV,Matrix.Translation((1.95,-.35,0)),rovina=hl,sklon=(vlna,.6*vlna),mt_=WH)
         if tece:
             v0=Vector((1.05,0,-.75)); P=[];Rr=[]; zac=max(0,t-T3); kon=min(t-zap,1); s=zac
             while s<=kon:
-                ts=t-s; pul_=1+.20*math.sin(ts*2*math.pi*4.2)+.07*math.sin(ts*47); z_=lip.z+v0.z*s-.5*g_*s*s
-                x_=lip.x+v0.x*s+.012*math.sin(ts*13+s*20)*s*6; vy=abs(v0.z-g_*s); r_=.040*math.sqrt(1.3/(1.3+vy))*2.0*pul_
+                ts=t-s; pul_=1+.05*math.sin(ts*2*math.pi*1.6); z_=lip.z+v0.z*s-.5*g_*s*s
+                x_=lip.x+v0.x*s+.003*math.sin(ts*5+s*20)*s*6; vy=abs(v0.z-g_*s); r_=.040*math.sqrt(1.3/(1.3+vy))*2.0*pul_
                 if z_<hl: P.append((x_,lip.y,hl-.01)); Rr.append(r_*1.25); break
-                P.append((x_,lip.y+.004*math.sin(ts*17),z_)); Rr.append(r_*(1 if s>zac+.012 else .5)); s+=.0125
+                P.append((x_,lip.y,z_)); Rr.append(r_*(1 if s>zac+.012 else .5)); s+=.0125
             if len(P)>=3: hadice(P,Rr,PRA,3)
             elif len(P): koule(P[0],Rr[0],PRA)
             if P and P[-1][2]<hl+.02 and t<T3+doba:
-                rn_=random.Random(int(t*30)); xi=P[-1][0]
-                for i in range(5): a_=rn_.uniform(0,6.28); rr=rn_.uniform(.02,.10); koule((xi+math.cos(a_)*rr,lip.y+math.sin(a_)*rr,hl+rn_.uniform(.005,.055)),rn_.uniform(.006,.013),PRA)
-                for i in range(7): a_=rn_.uniform(0,6.28); rr=rn_.uniform(.03,.17); koule((xi+math.cos(a_)*rr*.8,lip.y+math.sin(a_)*rr,hl+.002),(rn_.uniform(.008,.018),)*2+(.006,),PRA)
+                xi=P[-1][0]; rn_=random.Random(3) # kapky a kroužky mají vlastní plynulý život, neskáčou snímek od snímku
+                for i in range(5):
+                    f_=rn_.random(); a_=rn_.uniform(0,6.28); rr=rn_.uniform(.04,.10); u2=(t*2.3+f_)%1; koule((xi+math.cos(a_)*rr*u2,lip.y+math.sin(a_)*rr*u2,hl+.05*4*u2*(1-u2)),.011*math.sin(math.pi*u2)+.0005,PRA)
+                for i in range(6):
+                    f_=rn_.random(); a_=rn_.uniform(0,6.28); u2=(t*1.4+f_)%1; rr=.03+.13*u2; koule((xi+math.cos(a_)*rr*.8,lip.y+math.sin(a_)*rr,hl+.002),(.013*math.sin(math.pi*u2)+.0005,)*2+(.005,),PRA)
         for i,(zd,xx) in enumerate(((T3+.32,.0),(T3+.62,.01))): # poslední kapky
             s=t-zd
             if s>0: 
@@ -422,17 +423,34 @@ KO.hide_render=True
 for o,_ in CIS: o.hide_render=True
 
 # ---- 9. lochneska ve sklence
-nes=mt('nes','#7db57a',.28,Coat_Weight=.6); br=mt('bricho','#a9b87a',.35)
+nes=mt('nes','#86c47f',.28,Coat_Weight=.6); br=mt('bricho','#a9b87a',.35)
 def lochn(t):
-    v=us(t,.3,1.5)-us(t,5.0,6.2); x,y=-.75,-.55; Z0=len(TMP); n_=.9*(us(t,1.8,2.4)-us(t,3.0,3.7))-.7*(us(t,3.7,4.2)-us(t,4.8,5.2)); w=.03*math.sin(t*2.4); z=-.62*(1-v)+.02*math.sin(t*3)
+    v=us(t,.3,1.5)-us(t,5.0,6.2); x,y=-.75,-.55; Z0=len(TMP); n_=.9*(us(t,1.8,2.4)-us(t,3.0,3.7))-.7*(us(t,3.7,4.2)-us(t,4.8,5.2)); w=.03*math.sin(t*2.4); z=-1.02*(1-v)+.012*math.sin(t*2.2)*v
     hadice([(x+.12,y,.12+z),(x+.10,y,.38+z),(x+.02+w,y,.62+z),(x-.03+w,y-.02,.86+z),(x-.05+w,y-.06,.98+z)],[.10,.085,.062,.055,.06],nes); hx,hy,hz=x-.05+w,y-.07,1.03+z; dx_,dy_=math.sin(n_-.5),-math.cos(n_-.5)
     koule((hx,hy,hz),(.085,.085,.075),nes); koule((hx+dx_*.09,hy+dy_*.09,hz-.018),(.065,.065,.045),nes)
     for s_ in (-1,1): koule((hx+dx_*.05-dy_*.055*s_,hy+dy_*.05+dx_*.055*s_,hz+.045),.026,bi); koule((hx+dx_*.07-dy_*.056*s_,hy+dy_*.07+dx_*.056*s_,hz+.05),.0135,du); hadice([(hx-dy_*.03*s_,hy+dx_*.03*s_,hz+.06),(hx-dy_*.04*s_,hy+dx_*.04*s_,hz+.125)],[.013,.017],nes)
-    koule((x-.19,y+.05,.335-.15*(1-v)+z*.2),(.075,.05,.06),nes)
-    T_=Matrix.Translation((x,y,.10))@Matrix.Scale(1.55,4)@Matrix.Translation((-x,-y,-.10))
+    koule((x-.13,y+.05,.27+z),(.07,.05,.07),nes)
+    T_=Matrix.Translation((x,y,.10))@Matrix.Scale(1.32,4)@Matrix.Translation((-x,-y,-.10))
     for o in TMP[Z0:]: bpy.context.view_layer.update() if o is TMP[Z0] else None; o.matrix_world=T_@o.matrix_world
-TU[1].is_holdout=True; TU[1].visible_camera=True
-klip('lochneska',6.4,(600,940,560,1040),100,lochn,80)
+def lochn_(t):
+    # tělo pod dnem sklenky se odřízne, hladina se jí uhne a po vynoření i ponoření se zhoupne
+    lochn(t); bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); stare=TMP[:]; TMP.clear(); nove=[]
+    for o in stare:
+        me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); b_=bmesh.new(); b_.from_mesh(me); g_=bmesh.ops.bisect_plane(b_,geom=b_.verts[:]+b_.edges[:]+b_.faces[:],plane_co=(0,0,.165),plane_no=(0,0,1),clear_inner=True); ed_=[k for k in g_['geom_cut'] if isinstance(k,bmesh.types.BMEdge)]
+        if ed_: bmesh.ops.holes_fill(b_,edges=ed_,sides=0)
+        if len(b_.faces): b_.to_mesh(me); q=bpy.data.objects.new('nesM',me); col.objects.link(q); nove.append(q)
+        else: bpy.data.meshes.remove(me)
+        b_.free()
+    TMP.extend(stare); uklid(); TMP.extend(nove); v=us(t,.3,1.5)-us(t,5.0,6.2)
+    kapalina_(TVF,Matrix.Translation((-.75,-.55,0)),rovina=.346+.020*v,sklon=(.09*pruz(t-.75,2.0,1.9)-.09*pruz(t-5.35,2.0,1.9),.03*pruz(t-.8,1.7,1.8)),mt_=WHT)
+    for zac_,sm_ in ((.62,1),(5.55,1)):
+        rn=random.Random(int(zac_*100))
+        for i in range(9):
+            q_=t-zac_-rn.uniform(0,.25); a=rn.uniform(0,6.28); vz=rn.uniform(1.6,2.9); hz=.36+vz*q_-.5*14*q_*q_
+            if 0<q_ and hz>.35: rr=.10+.22*q_*rn.uniform(.3,1); koule((-.75+rr*math.cos(a),-.55+rr*math.sin(a),hz),.016,PRA)
+if chci('lochneska'): TU[1].hide_render=True
+def po_l(): TU[1].hide_render=False
+plny('lochneska',6.4,(600,940,560,1110),lochn_,po=po_l)
 TU[1].is_holdout=False; TU[1].visible_camera=False
 
 # ---- 10. andílek

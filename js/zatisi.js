@@ -1,4 +1,5 @@
 import { HOTOVE } from './scenky.js';
+import { ozvuc } from './zvuky.js';
 // Zátiší k jazzu podle domácího baru. Světla (žárovky, krb, základ) jsou zvlášť vykreslené v Blenderu a míchají se živě,
 // plameny se počítají tady. Pohyb je schválně pomalý, aby nepřitahoval pozornost.
 // Jednou za minutu až dvě a půl se něco stane. Scénky jsou krátká videa z Blenderu (nastroje/lahve/scenky.py), v paměti je vždy jen jedno.
@@ -10,7 +11,7 @@ const KLIPY = {
   postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 40, 960], typ: 2 }, trpaslik: { v: [420, 1010, 370, 860], typ: 2 },
   drak: { v: [0, 2048, 0, 960], typ: 2, stin: .8 }, letajici: { v: [0, 1150, 0, 640], typ: 2 }, krouzky: { v: [0, 2048, 0, 1000], typ: 3 }, kostka: { v: [840, 2048, 760, 1152], typ: 3, drz: [3.3, 20] },
   lochneska: { v: [600, 940, 560, 1040], typ: 3 }, andilek: { v: [1000, 2048, 0, 900], typ: 3 }, darek: { v: [0, 1500, 60, 900], typ: 2, drz: [2.95, 75] },
-  prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, strom: { v: [0, 2048, 0, 860], typ: 2 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
+  prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
   bludicky: { v: [0, 2048, 180, 960], typ: 2 }, netopyr: { v: [0, 2048, 120, 960], typ: 2 }, lektvar: { v: [1100, 1360, 440, 1100], typ: 3 }, vodnik: { v: [1380, 2048, 480, 1010], typ: 2 }, pani: { v: [0, 2048, 0, 860], typ: 2 }, havran: { v: [0, 1700, 120, 960], typ: 2 },
   teleport: { v: [1420, 2048, 360, 1152], typ: 3 }, talir: { v: [900, 2048, 0, 960], typ: 3 }, raketa: { v: [1380, 2048, 0, 1152], typ: 3 }, robot: { v: [0, 2048, 330, 900], typ: 2 },
   planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 860], typ: 2 },
@@ -85,8 +86,8 @@ export class Zatisi {
     if (!k) { if (!this.balik?.length) { this.balik = ['jiskry', 'zarovka', 'auto', 'jiskry', 'postava', 'postava', ...Object.keys(KLIPY).filter(x => x !== 'postava')].filter(x => HOTOVE.has(x)); for (let i = this.balik.length; i-- > 1;) { const n = Math.floor(Math.random() * (i + 1)); [this.balik[i], this.balik[n]] = [this.balik[n], this.balik[i]]; } } k = this.balik.pop(); if (k === 'darek' && !(m === 11 || (m === 0 && d < 7))) return this.udalost(); }
     if (k !== 'jiskry' && k !== 'zarovka' && k !== 'auto') this.naScenku?.(k);
     if (this.fronta === k) this.fronta = null; // jednou ťuknuto, jednou zahráno
-    const u = this.ud = { k, t0: this.t, x: .2 + Math.random() * .6, s: Math.random() };
-    if (k === 'nalev' || KLIPY[k]) { u.klip = k === 'nalev' ? { v: NALEV, typ: 1 } : KLIPY[k]; let jm = k; if (k === 'nalev') jm = 'nalev_' + this.lahev; if (k === 'postava') { u.zpet = this.mezera > .5; if (u.zpet) jm = 'postava_zpet'; const na = u.zpet ? (Math.random() < .5 ? 'vecer' : LAHVE[2]) : LAHVE[1]; u.na = na; obr(`zatisi/lahve/${na}.webp`).then(o => { this.nahraj(15, o); u.lahevJe = true; }).catch(() => {}); } this.pust(u, jm); }
+    const u = this.ud = { k, t0: this.t, x: .2 + Math.random() * .6, s: Math.random() }; const zv = () => this.hlasitost?.() ?? 0;
+    if (k === 'nalev' || KLIPY[k]) { u.klip = k === 'nalev' ? { v: NALEV, typ: 1 } : KLIPY[k]; let jm = k; if (k === 'nalev') jm = 'nalev_' + this.lahev; if (k === 'postava') { u.zpet = this.mezera > .5; if (u.zpet) jm = 'postava_zpet'; const na = u.zpet ? (Math.random() < .5 ? 'vecer' : LAHVE[2]) : LAHVE[1]; u.na = na; obr(`zatisi/lahve/${na}.webp`).then(o => { this.nahraj(15, o); u.lahevJe = true; }).catch(() => {}); } u.zvuk = ozvuc(k === 'nalev' ? k : jm, zv); this.pust(u, jm); } else u.zvuk = ozvuc(k, zv);
   }
   // z ovladače: zahraje hned, rozehraná scénka se napřed rychle dokončí
   spust(k) { if (KLIPY[k] || ['nalev', 'jiskry', 'zarovka', 'auto'].includes(k)) this.fronta = k; }
@@ -96,7 +97,7 @@ export class Zatisi {
       await new Promise((ok, ne) => { v.oncanplaythrough = ok; v.onerror = () => ne(v.error); }); if (this.ud !== u) return; await v.play(); this.nahraj(12, v); u.hraje = true;
     } catch (e) { console.warn('Scénka nejde přehrát', jm, e); this.uklid(u); if (u.k === 'nalev') this.dolij = true; }
   }
-  uklid(u) { if (u.video) { u.video.pause(); u.video.removeAttribute('src'); u.video.load(); URL.revokeObjectURL(u.url); } if (this.ud === u) this.ud = null; }
+  uklid(u) { if (!u.kon) u.zvuk?.ticho(); if (u.video) { u.video.pause(); u.video.removeAttribute('src'); u.video.load(); URL.revokeObjectURL(u.url); } if (this.ud === u) this.ud = null; }
   start() { if (this.bezi) return; this.bezi = true; let posl = 0; const f = c => { if (!this.bezi) return; if (this.je && c - posl > 15) { posl = c; this.snimek(c / 1000); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
   stop() { this.bezi = false; if (this.ud?.video) this.uklid(this.ud); }
   snimek(t) {
@@ -107,7 +108,7 @@ export class Zatisi {
     if (this.dolij) { this.hl = Math.min(1, this.hl + dt / 6); if (this.hl >= 1) this.dolij = false; } else this.hl = Math.max(0, this.hl - dt / 420); if (!this.dolij && this.hl < .05 && !this.ud) this.udalost('nalev');
     const A = [0, 0, 0, 0, 0], g2 = this.g; let mrk = 1, vzpl = 0, J = -1, kryt = 0, stri = 0; const ud = this.ud, ub = ud ? t - ud.t0 : 0;
     if (ud?.klip && ud.hraje) {
-      const v = ud.video, c = v.currentTime, K = ud.klip, zb = v.duration - c; if (c !== ud.posl && v.readyState > 1) { this.nahraj(12, v); ud.posl = c; }
+      const v = ud.video, c = v.currentTime, K = ud.klip, zb = v.duration - c; ud.zvuk?.krok(c); if (c !== ud.posl && v.readyState > 1) { this.nahraj(12, v); ud.posl = c; }
       if (K.drz && !ud.drzel && c >= K.drz[0]) { ud.drzel = t + K.drz[1]; v.pause(); } if (ud.drzel && v.paused && t > ud.drzel && zb > .05) v.play();
       // plynulý nástup a odchod, ať není vidět šev
       const od = (ud.od ??= t); kryt = Math.min(1, (t - od) / (K.typ === 1 ? .3 : .12)); const konec = v.ended || zb <= .04; if (konec && !(ud.drzel && t < ud.drzel)) { ud.kon ??= t; kryt = Math.max(0, 1 - (t - ud.kon) / (K.typ === 1 ? .35 : K.drz ? 1.4 : .15)); if (ud.k === 'nalev') this.hl = 1; }
@@ -116,7 +117,7 @@ export class Zatisi {
       if (stri >= 1 || (ud.kon && ud.na && ud.na !== this.lahev && ud.lahevJe)) { this.lahev = ud.na; stri = 0; [this.tex[13], this.tex[15]] = [this.tex[15], this.tex[13]]; for (const i of [13, 15]) { g2.activeTexture(g2.TEXTURE0 + i); g2.bindTexture(g2.TEXTURE_2D, this.tex[i]); } }
       if (ud.kon && kryt <= 0) this.uklid(ud);
     } else if (ud && !ud.klip) {
-      if (ud.k === 'jiskry') { J = ub; vzpl = Math.min(1, ub * 9) * Math.exp(-ub * 1.25) * .75; }
+      ud.zvuk?.krok(ub); if (ud.k === 'jiskry') { J = ub; vzpl = Math.min(1, ub * 9) * Math.exp(-ub * 1.25) * .75; }
       if (ud.k === 'zarovka') mrk = ub < .09 ? .25 : ub < .2 ? .9 : ub < .34 ? .12 : ub < .5 ? .75 : ub < 1.25 ? .3 + .05 * Math.sin(ub * 60) : Math.min(1, .3 + (ub - 1.25) * .9);
       if (ud.k === 'auto') { const p = (ub - .6) / 6 * 4.4 - .2, o = Math.min(1, ub / 1.4) * Math.min(1, Math.max(0, (7.4 - ub) / 1.6)); for (let i = 0; i < 5; i++) A[i] = Math.max(0, 1 - Math.abs(p - i)) * o * .13; }
       if (ub > { jiskry: 4, zarovka: 2.6, auto: 7.5 }[ud.k] || ub < 0) this.ud = null;
