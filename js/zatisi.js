@@ -14,7 +14,7 @@ const KLIPY = {
   prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
   bludicky: { v: [0, 2048, 180, 960], typ: 2 }, netopyr: { v: [0, 2048, 0, 1060], typ: 3 }, lektvar: { v: [1000, 2048, 300, 1152], typ: 3 }, vodnik: { v: [1380, 2048, 480, 1010], typ: 2 }, pani: { v: [0, 2048, 0, 860], typ: 2 }, havran: { v: [0, 1700, 120, 960], typ: 2 },
   teleport: { v: [960, 2048, 120, 1152], typ: 3 }, talir: { v: [760, 2048, 0, 1152], typ: 3, pije: [3, 5.5] }, raketa: { v: [1100, 2048, 0, 1152], typ: 3 }, robot: { v: [0, 2048, 330, 900], typ: 2 },
-  planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 860], typ: 2 },
+  planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 1152], typ: 3 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
 const VS = `#version 300 es
