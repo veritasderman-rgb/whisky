@@ -43,3 +43,9 @@ Místo pro přelet nad mapou doplň do `js/mista.js`. Po větší změně zvyš 
 šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `K` = konec večera, `F` = celá obrazovka, `J` nebo `Esc` = zpět k jazzu
 
 Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), three.js, qrcode-generator (MIT), d3-geo a topojson-client (ISC).
+
+## Lahve na televizi
+
+`lahve/<id>/` má pro každou whisky 7 světel (`zaklad`, `ohen`, `pozadi`, `s1`–`s4`) a stejná světla s prázdnou sklenkou (`p_*`). `js/foto.js` je skládá živě, proto se odlesk po skle hýbe. Whisky bez složky se ukáže jako jednodušší 3D lahev (`js/lahev.js`).
+
+Nová lahev: v `nastroje/lahve/spec.py` jí dej tvar, barvu skla a uzávěr, spusť `etikety.mjs` a `etikety.py` (etiketa) a pak `blender -b --factory-startup -P render.py -- <id>`. Skripty mají cesty podle stroje, na kterém vznikly. Trvá to asi 22 s na RTX 5070. Etikety jsou vlastní návrh, ne kopie značek.

@@ -2,6 +2,7 @@
 /* všechno se měří podle obrazu 16:9 uprostřed okna, takže se široké okno nerozsype */
 --u:min(1vw,1.7778vh);--kraj:calc(50vw - var(--u)*45)}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--noc);color:var(--papir);font-family:'EB Garamond',Georgia,serif;cursor:none}
+body{font-variant-numeric:lining-nums}
 body.mys{cursor:default}
 .vrstva{position:fixed;inset:0}
 #hudba{transition:opacity 1.6s;overflow:hidden}
@@ -9,8 +10,8 @@ body.mys{cursor:default}
 #bar{transition:opacity 1.6s;width:100%;height:100%}
 #tma{background:radial-gradient(calc(var(--u)*58) 78vh at calc(50vw - var(--u)*22) 58vh,#5a2a16,#34180e 52%,#1f100b);opacity:0;transition:opacity 1.4s}
 body.dram #tma,body.uvod #tma{opacity:1}
-#lahev{opacity:0;transition:opacity .9s;width:100%;height:100%}
-body.dram #lahev{opacity:1}
+.lahev{opacity:0;transition:opacity .9s;width:100%;height:100%}
+body.dram .lahev{opacity:1}
 .stred{position:fixed;right:var(--kraj);top:3vh;bottom:13vh;width:calc(var(--u)*47);display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .7s}
 body.dram .stred{opacity:1}
 .kraj{font-size:calc(var(--u)*1.45);font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--med)}
@@ -49,14 +50,14 @@ body.video #video{opacity:1;pointer-events:auto}
 #hlaska{position:fixed;right:var(--kraj);top:5vh;padding:1.6vh calc(var(--u)*1.4);background:var(--med);color:var(--noc);font-size:calc(var(--u)*1.5);opacity:0;transition:opacity .5s;z-index:8}#hlaska.je{opacity:1}
 @media (prefers-reduced-motion:reduce){.panel>*{animation:none}}
 #mapa{width:100%;height:100%;opacity:0;transition:opacity .9s;pointer-events:none}
-body.dram.mapa #mapa{opacity:1}body.dram.mapa .stred,body.dram.mapa .kroky,body.dram.mapa #lahev{opacity:0}
+body.dram.mapa #mapa{opacity:1}body.dram.mapa .stred,body.dram.mapa .kroky,body.dram.mapa .lahev{opacity:0}
 #mapa-popis{position:fixed;left:var(--kraj);bottom:5.5vh;max-width:calc(var(--u)*60);opacity:0;transition:opacity .9s;text-shadow:0 0 calc(var(--u)*1.2) #120B09,0 0 calc(var(--u)*.4) #120B09}body.dram.mapa #mapa-popis{opacity:1}#mapa-popis h1{font-size:calc(var(--u)*4.6)}#mapa-popis p{margin:.5em 0 0;font-size:calc(var(--u)*1.75);color:#d9c6ae}
 #qr{position:fixed;right:var(--kraj);bottom:5vh;width:calc(var(--u)*15);background:var(--papir);color:#1C1A17;opacity:0;transition:opacity .9s;pointer-events:none;z-index:6}#qr.je{opacity:1}#qr svg{display:block;width:100%;height:auto}#qr p{margin:0;padding:0 calc(var(--u)*1) calc(var(--u)*1);font-size:calc(var(--u)*1.2);line-height:1.25}#qr b{display:block;font-size:calc(var(--u)*1.45)}
 /* při degustaci QR na chvíli nahradí text pod názvem, nic nepřekrývá */
 body.dram #qr{right:auto;left:calc(50vw - var(--u)*2);bottom:8vh;width:calc(var(--u)*47);display:flex;align-items:center;gap:calc(var(--u)*2);background:none;color:var(--papir)}body.dram #qr div{flex:none;width:calc(var(--u)*17);background:var(--papir)}body.dram #qr p{padding:0;font-size:calc(var(--u)*1.9)}body.dram #qr b{font-family:'Cormorant Garamond',Georgia,serif;font-size:calc(var(--u)*2.9);line-height:1.1;margin-bottom:.3em}
 body.dram.sqr .panel,body.dram.sqr .kroky{opacity:0}.panel{transition:opacity .5s}
 body.dram.klid .stred,body.dram.klid .kroky,body.dram.klid #let{opacity:0;transition:opacity 2.4s}
-body.konec #tma,body.konec #lahev{opacity:1}
+body.konec #tma,body.konec .lahev{opacity:1}
 #konec{position:fixed;right:var(--kraj);top:0;bottom:0;width:calc(var(--u)*47);display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s}body.konec #konec{opacity:1}
 #konec h1{font-size:calc(var(--u)*5.2)}#konec .pod{margin-top:.45em;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:calc(var(--u)*2.7);line-height:1.15;color:var(--med)}
 #konec ol{list-style:none;margin:3.6vh 0 0;padding:1.6vh 0 0;border-top:1px solid rgba(208,138,78,.42)}#konec li{display:flex;justify-content:space-between;gap:calc(var(--u)*2);font-size:calc(var(--u)*2.2);line-height:1.55}#konec li b{font-weight:600;color:var(--med);font-variant-numeric:lining-nums tabular-nums}#konec ol.hodne li{font-size:calc(var(--u)*1.75);line-height:1.42}

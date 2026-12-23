@@ -53,7 +53,7 @@ function panel(s, w, f) {
     : k === 4 ? text('Odkud ta chuť', w.why) : k === 5 ? text('Historie', w.history) : text('Perlička', w.trivia);
 }
 async function ukazLahev(w, nalej) {
-  try { if (!stage) { const { Lahev } = await import('./lahev.js'); stage = stage || new Lahev($('#lahev')); } if (letim || get().id !== w.id) return; await stage.ukaz(w, stage.w ? 1.6 : 1); if (nalej) stage.nalej(); if (get().mode === 'video') stage.stop(); else if (get().mode === 'dram') stage.start(); }
+  try { if (!stage) { const { Jeviste } = await import('./foto.js'); stage = stage || new Jeviste($('#foto'), $('#lahev')); } if (letim || get().id !== w.id) return; await stage.ukaz(w, stage.w ? 1.6 : 1); if (nalej) stage.nalej(); if (get().mode === 'video') stage.stop(); else if (get().mode === 'dram') stage.start(); }
   catch (e) { window.__chyba = e; console.error(e); }
 }
 const mapa = new Mapa($('#mapa')); let letim = false, letC = 0, naposled = null, odkud = Object.assign([...ODKUD], { start: true });
@@ -86,7 +86,7 @@ async function konecVecera(s) {
     <div class="pod">${viteze.length > 1 ? viteze.map(r => esc(r.w.name)).join(' a ') + `, ${cislo(viteze[0].p)} z 10` : viteze.length ? `Vítěz večera, ${cislo(viteze[0].p)} z 10` : 'Známky ještě nikdo nezapsal'}</div>
     <ol class="${radky.length > 6 ? 'hodne' : ''}">${radky.slice(0, 12).map(r => `<li><span>${esc(r.w.name)}</span><b>${r.p === null ? '' : cislo(r.p)}</b></li>`).join('')}</ol>
     <p class="zav">${sklonuj(radky.length, 'whisky', 'whisky', 'whisky')} · ${sklonuj(zeme, 'země', 'země', 'zemí')}${radky.length > 12 ? ` · a dalších ${radky.length - 12}` : ''}</p>`;
-  if (!zahajeno || !v) return; try { if (!stage) { const { Lahev } = await import('./lahev.js'); stage = stage || new Lahev($('#lahev')); } if (get().mode !== 'konec') return; await stage.ukaz(v, 1.3); stage.start(); } catch (e) { console.error(e); }
+  if (!zahajeno || !v) return; try { if (!stage) { const { Jeviste } = await import('./foto.js'); stage = stage || new Jeviste($('#foto'), $('#lahev')); } if (get().mode !== 'konec') return; await stage.ukaz(v, 1.3); stage.start(); } catch (e) { console.error(e); }
 }
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
