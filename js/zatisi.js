@@ -19,6 +19,8 @@ const KLIPY = {
   mimik: { v: [1000, 2048, 120, 1152], typ: 3 },
   mec: { v: [1240, 2048, 0, 1152], typ: 3 },
   silvestr: { v: [0, 2048, 0, 1152], typ: 3 },
+  vlacek: { v: [0, 2048, 0, 1152], typ: 3 },
+  kotlik: { v: [1000, 2048, 300, 1152], typ: 3 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
 const VS = `#version 300 es
