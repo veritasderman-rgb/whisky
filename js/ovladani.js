@@ -3,6 +3,7 @@ import { nacti, naDenik, zapis, smaz, prumer, cislo, den } from './denik.js';
 import MISTA from './mista.js';
 import { tahak, dalsiTahak } from './tahak.js';
 import { vecer, souhrn } from './souhrn.js';
+import { SCENKY as VSECHNY, HOTOVE } from './scenky.js';
 import { VERZE, get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -87,6 +88,14 @@ $('#own-ok').onclick = e => { e.preventDefault(); vlastni(); };
 for (const k of ['vol', 'fire']) $('#' + k).oninput = e => set({ [k]: +e.target.value });
 $('#play').onclick = () => set({ play: !get().play });
 document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => set({ bg: b.dataset.bg }));
+/* Scénky u krbu */
+const SCENKY = VSECHNY.map(([n, l]) => [n, l.filter(x => HOTOVE.has(x[0]))]).filter(x => x[1].length);
+$('#scenky').insertAdjacentHTML('beforeend', SCENKY.map(([n, l]) => `<h3>${n}</h3><div class="filtry">${l.map(([k, t]) => `<button data-trik="${k}">${t}</button>`).join('')}</div>`).join('') + '<div class="rada"><button class="hl" data-trik="">Překvap mě</button></div>');
+let trikT; $('#scenky').onclick = e => {
+  const b = e.target.closest('[data-trik]'); if (!b) return; const vse = SCENKY.flatMap(x => x[1]).map(x => x[0]).filter(k => k !== 'nalev' && k !== get().trik.split(':')[0]), k = b.dataset.trik || vse[Math.random() * vse.length | 0];
+  set({ trik: `${k}:${Date.now()}`, mode: 'jazz', bg: 'zatisi' }); if (!$('#tv-stav').classList.contains('je')) hlaska('Scéna na televizi neběží, nejdřív ji otevři a klikni na „Začít večer“.');
+  document.querySelectorAll('#scenky [data-trik]').forEach(q => q.setAttribute('aria-pressed', q === b)); clearTimeout(trikT); trikT = setTimeout(() => b.setAttribute('aria-pressed', false), 4000);
+};
 function obnov(s) {
   document.querySelectorAll('[name=m]').forEach(r => { r.checked = r.value === String(s.music); }); if (document.activeElement !== $('#own')) $('#own').value = $('#own').value || s.own;
   for (const k of ['vol', 'fire']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }

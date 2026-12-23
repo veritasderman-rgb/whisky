@@ -1,0 +1,10 @@
+// Scénky v zátiší u krbu: klíč (stejný jako v js/zatisi.js) a název na ovladači
+export const SCENKY = [
+  ['Na baru', [['nalev', 'Dolít sklenku'], ['postava', 'Host vymění lahev'], ['sklenka', 'Posunout sklenku'], ['kniha', 'Půjčit si knihu'], ['jiskry', 'Jiskry z krbu'], ['zarovka', 'Zabliká žárovka'], ['auto', 'Venku projede auto']]],
+  ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Andílek a jeho podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška']]],
+  ['Kouzla', [['drak', 'Stín draka'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou']]],
+  ['Ze severských ság', [['prsten', 'Prsten'], ['runy', 'Runy'], ['orel', 'Stín orla'], ['strom', 'Kráčející strom'], ['pruvod', 'Průvod poutníků'], ['pavouk', 'Pavouk']]],
+  ['Ze slovanských pověstí', [['bludicky', 'Bludičky'], ['netopyr', 'Netopýr'], ['lektvar', 'Lektvar'], ['vodnik', 'Vodník'], ['pani', 'Bílá paní'], ['havran', 'Havran']]],
+];
+// Které scénky už mají vykreslené video v zatisi/klipy; ostatní se neukazují ani samy nehrají
+export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'trpaslik']);

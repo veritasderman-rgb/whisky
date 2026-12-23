@@ -36,3 +36,4 @@ fieldset{border:0;margin:0 0 20px;padding:0}legend{font:600 24px/1.1 'Cormorant 
 .vecer li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--hrana)}.vecer b{font:600 21px/1.1 'Cormorant Garamond',serif;margin-right:auto}.vecer span{color:var(--med);font-variant-numeric:lining-nums}.vecer button{font-size:16px;padding:.2em .7em}
 a.tlac{display:inline-block;padding:.42em .85em;border:1px solid var(--hrana);border-radius:3px;color:var(--papir);text-decoration:none;transition:background .15s,border-color .15s}a.tlac:hover{border-color:var(--med)}a.tlac.hl{background:var(--med);border-color:var(--med);color:#1a0f09;font-weight:600}a.tlac.hl:hover{background:#e7a76f}
 @media(pointer:coarse){a#otevri{display:none}}
+#scenky p{margin:0 0 4px;color:var(--dym);font-size:16.5px}#scenky h3{margin:12px 0 0;font:600 19px/1.1 'Cormorant Garamond',serif;color:var(--med)}#scenky .filtry{margin:7px 0 0}
