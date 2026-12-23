@@ -60,7 +60,7 @@ export class Zatisi {
   // k = co se má stát; bez parametru si vybere samo (střídá, neopakuje dvakrát totéž)
   udalost(k) {
     // sklenka a kniha sdílejí kus stolu, proto se hýbe vždy jen jedna
-    const U = ['jiskry', 'zarovka', ...(this.kn ? [] : ['sklenka']), ...(this.sk ? [] : ['kniha']), ...(!this.sk && !this.kn && this.hl > .6 ? ['auto'] : [])].filter(x => x !== this.minula); k ??= U[Math.floor(Math.random() * U.length)];
+    const U = ['jiskry', 'zarovka', ...(this.kn ? [] : ['sklenka']), ...(this.sk ? [] : ['kniha']), ...(!this.sk && !this.kn && this.hl > .25 ? ['auto', 'auto', 'auto'] : [])].filter(x => x !== this.minula); k ??= U[Math.floor(Math.random() * U.length)];
     if (this.ud) return; this.minula = k; this.ud = { k, t0: this.t, x: .2 + Math.random() * .6, s: Math.random() }; if (k === 'sklenka') this.ud.z = this.sk; if (k === 'kniha') this.ud.z = this.kn;
   }
   start() { if (this.bezi) return; this.bezi = true; let posl = 0; const f = c => { if (!this.bezi) return; if (this.je && c - posl > 30) { posl = c; this.snimek(c / 1000); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
