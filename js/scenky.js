@@ -4,7 +4,8 @@ export const SCENKY = [
   ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Andílek a jeho podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška']]],
   ['Kouzla', [['drak', 'Stín draka'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou']]],
   ['Ze severských ság', [['prsten', 'Prsten'], ['runy', 'Runy'], ['orel', 'Stín orla'], ['strom', 'Kráčející strom'], ['pruvod', 'Průvod poutníků'], ['pavouk', 'Pavouk']]],
+  ['Z vesmíru', [['teleport', 'Teleport'], ['talir', 'Létající talíř'], ['raketa', 'Přistání rakety'], ['robot', 'Robot připije'], ['planeta', 'Hologram planety'], ['skok', 'Nadsvětelný skok']]],
   ['Ze slovanských pověstí', [['bludicky', 'Bludičky'], ['netopyr', 'Netopýr'], ['lektvar', 'Lektvar'], ['vodnik', 'Vodník'], ['pani', 'Bílá paní'], ['havran', 'Havran']]],
 ];
 // Které scénky už mají vykreslené video v zatisi/klipy; ostatní se neukazují ani samy nehrají
-export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'strom', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran']);
+export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'strom', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok']);

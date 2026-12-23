@@ -12,6 +12,8 @@ const KLIPY = {
   lochneska: { v: [600, 940, 560, 1040], typ: 3 }, andilek: { v: [1000, 2048, 0, 900], typ: 3 }, darek: { v: [0, 1500, 60, 900], typ: 2, drz: [2.95, 75] },
   prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, strom: { v: [0, 2048, 0, 860], typ: 2 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
   bludicky: { v: [0, 2048, 180, 960], typ: 2 }, netopyr: { v: [0, 2048, 120, 960], typ: 2 }, lektvar: { v: [1100, 1360, 440, 1100], typ: 3 }, vodnik: { v: [1380, 2048, 480, 1010], typ: 2 }, pani: { v: [0, 2048, 0, 860], typ: 2 }, havran: { v: [0, 1700, 120, 960], typ: 2 },
+  teleport: { v: [1420, 2048, 360, 1152], typ: 3 }, talir: { v: [900, 2048, 0, 960], typ: 3 }, raketa: { v: [1380, 2048, 0, 1152], typ: 3 }, robot: { v: [0, 2048, 330, 900], typ: 2 },
+  planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 860], typ: 2 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
 const VS = `#version 300 es
@@ -108,7 +110,7 @@ export class Zatisi {
       if (K.drz && !ud.drzel && c >= K.drz[0]) { ud.drzel = t + K.drz[1]; v.pause(); } if (ud.drzel && v.paused && t > ud.drzel && zb > .05) v.play();
       // plynulý nástup a odchod, ať není vidět šev
       const od = (ud.od ??= t); kryt = Math.min(1, (t - od) / (K.typ === 1 ? .3 : .12)); const konec = v.ended || zb <= .04; if (konec && !(ud.drzel && t < ud.drzel)) { ud.kon ??= t; kryt = Math.max(0, 1 - (t - ud.kon) / (K.typ === 1 ? .35 : K.drz ? 1.4 : .15)); if (ud.k === 'nalev') this.hl = 1; }
-      if (ud.k === 'andilek' && c > 3 && c < 5.1) this.hl = Math.max(.06, this.hl - dt * .16);
+      if ((ud.k === 'andilek' && c > 3 && c < 5.1) || (ud.k === 'talir' && c > 3 && c < 5.3)) this.hl = Math.max(.06, this.hl - dt * .16);
       if (ud.k === 'postava') { const T = ud.zpet ? [4.15, 2.0] : [3.45, 4.85]; if (c > T[0]) this.mezera = ud.zpet ? 0 : 1; if (ud.lahevJe && ud.na !== this.lahev) { stri = Math.min(1, Math.max(0, (c - T[1]) / .7)); } }
       if (stri >= 1 || (ud.kon && ud.na && ud.na !== this.lahev && ud.lahevJe)) { this.lahev = ud.na; stri = 0; [this.tex[13], this.tex[15]] = [this.tex[15], this.tex[13]]; for (const i of [13, 15]) { g2.activeTexture(g2.TEXTURE0 + i); g2.bindTexture(g2.TEXTURE_2D, this.tex[i]); } }
       if (ud.kon && kryt <= 0) this.uklid(ud);

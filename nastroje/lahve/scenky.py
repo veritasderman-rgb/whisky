@@ -596,5 +596,127 @@ def havran(t):
     if let_<.98: koule(P(-.12,-.25,.02),(.62,.13,.28),hav,(0,.42,0))
 klip('havran',8.6,(0,1700,120,960),62,havran,60)
 
+# ==== z vesmíru (vlastní motivy, žádný konkrétní seriál)
+def prusv(n,barva,sila,kryt,z0=None,z1=None):
+    # průsvitné světlo: vrací materiál a funkci (síla, krytí) pro animaci
+    m,t_,o_=mat(n); e=t_.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*lin(barva),1); e.inputs[1].default_value=sila; r_=t_.nodes.new('ShaderNodeBsdfTransparent'); x_=t_.nodes.new('ShaderNodeMixShader'); x_.inputs[0].default_value=kryt
+    t_.links.new(r_.outputs[0],x_.inputs[1]); t_.links.new(e.outputs[0],x_.inputs[2]); t_.links.new(x_.outputs[0],o_.inputs[0]); kr=x_.inputs[0]
+    if z0 is not None: # krytí směrem k výšce z1 mizí
+        gm=t_.nodes.new('ShaderNodeNewGeometry'); sp=t_.nodes.new('ShaderNodeSeparateXYZ'); mr=t_.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=z0; mr.inputs['From Max'].default_value=z1; mr.inputs['To Min'].default_value=1; mr.inputs['To Max'].default_value=0
+        nb=t_.nodes.new('ShaderNodeMath'); nb.operation='MULTIPLY'; t_.links.new(gm.outputs['Position'],sp.inputs[0]); t_.links.new(sp.outputs[2],mr.inputs['Value']); t_.links.new(mr.outputs[0],nb.inputs[0]); nb.inputs[1].default_value=kryt; t_.links.new(nb.outputs[0],x_.inputs[0]); kr=nb.inputs[1]
+    def nast(a,b): e.inputs[1].default_value=a; kr.default_value=max(0,min(1,b))
+    return m,nast
+ocel=mt('ocel','#c6cbd0',.38,Metallic=.7); bilk=mt('bilk','#e9e6de',.45); medV=mt('medV','#c8743c',.28,Metallic=1); tmav=mt('tmav','#15181d',.25); cervV=mt('cervV','#a32b22',.35); zlatV=mt('zlatV','#d9a441',.12,Metallic=1); sedV=mt('sedV','#7d838a',.6)
+svC,svZ,svB,svO=emise('#ff5a3a',3),emise('#6dff8a',3),emise('#7fc8ff',3),emise('#ffc766',3)
+def koule_M(M,loc,s_,m,rot=(0,0,0)): o=koule((0,0,0),1,m); s_=s_ if hasattr(s_,'__len__') else (s_,)*3; o.scale=(1,1,1); o.matrix_world=M@Matrix.Translation(loc)@Matrix.Rotation(rot[2],4,'Z')@Matrix.Rotation(rot[1],4,'Y')@Matrix.Rotation(rot[0],4,'X')@Matrix.Diagonal((*s_,1)); return o
+def loft_M(M,prof,dy,m,**k): o=loft(prof,dy,m,**k); o.matrix_world=M; return o
+def had_M(M,P,R,m,n=8): return hadice([tuple(M@Vector(p)) for p in P],R,m,n)
+
+# ---- teleport s kosmonautem
+slp,slpN=prusv('sloup','#a8d8ff',1.2,.0,.25,2.25)
+def teleport(t):
+    x,y=3.25,-.45; a1=us(t,0,.9)-us(t,1.6,2.5); a2=us(t,5.7,6.5)-us(t,7.1,7.9); sv=max(a1,a2); je=1.25<t<6.85
+    if sv>.01:
+        slpN(1.15*sv,.24*sv); loft([(.44,0),(.46,.02),(.45,1.2),(.40,1.9),(.30,2.5)],1,slp,(x,y,.004)); loft([(.24,0),(.25,.02),(.24,1.3),(.18,2.2)],1,slp,(x,y,.004))
+        rn=random.Random(5)
+        for i in range(90):
+            p=(rn.random()+t*(.35+.5*rn.random()))%1; a=rn.uniform(0,6.28)+t*rn.uniform(-1,1); r_=.40*math.sqrt(rn.random()); f=sv*(.4+.6*abs(math.sin(t*9+i)))*math.sin(math.pi*p); koule((x+r_*math.cos(a),y+r_*math.sin(a),.03+1.9*p),(.011*f+.001,.011*f+.001,.024*f+.001),(svB,svO)[i%2])
+    if je:
+        ot=.55*math.sin((t-2.2)*1.5)*(us(t,2.2,2.6)-us(t,5.0,5.5)); mav=us(t,3.0,3.5)-us(t,5.0,5.5); dy_=.012*math.sin(t*4); M=Matrix.Translation((x,y,.0))@Matrix.Rotation(-.18+.35*ot,4,'Z')
+        for s_ in (-1,1): had_M(M,[(.10*s_,0,.44),(.115*s_,-.01,.25),(.12*s_,0,.08)],[.10,.085,.08],bilk); koule_M(M,(.12*s_,-.04,.055),(.085,.13,.055),sedV); had_M(M,[(.115*s_,0,.17),(.115*s_,0,.20)],[.092,.092],medV,3)
+        loft_M(M@Matrix.Translation((0,0,dy_)),[(.13,.40),(.185,.46),(.20,.60),(.205,.74),(.16,.84),(.09,.88)],.78,bilk); koule_M(M,(0,.17,.66+dy_),(.15,.09,.20),sedV)
+        koule_M(M,(0,-.155,.66+dy_),(.085,.03,.055),tmav); [koule_M(M,(-.045+.045*i,-.185,.665+dy_),.012*(1+.4*math.sin(t*7+i*2)),(svC,svZ,svO)[i]) for i in range(3)]
+        H=M@Matrix.Translation((0,0,1.02+dy_))@Matrix.Rotation(.6*ot,4,'Z')@Matrix.Rotation(-.06,4,'X'); koule_M(H,(0,0,0),(.195,.19,.19),bilk); koule_M(H,(0,-.075,.0),(.155,.13,.128),zlatV); had_M(H,[(.17,.02,.05),(.21,.02,.10),(.21,.02,.24)],[.012,.010,.008],sedV); koule_M(H,(.21,.02,.25),.017,svC)
+        loft_M(M@Matrix.Translation((0,0,.855+dy_)),[(.125,0),(.135,.02),(.13,.05)],1,medV)
+        k=math.sin(t*8.5)*.10; L=[(-.19,0,.78),(-.29,-.03,.62),(-.27,-.08,.45)]; P_=[(.19,0,.78),(.29+.05*mav,-.03,.62+.10*mav),(.27+(.10+k)*mav,-.08,.45+.62*mav)]
+        for R_ in (L,P_): had_M(M,[(a,b,c+dy_) for a,b,c in R_],[.075,.065,.056],bilk); koule_M(M,(R_[2][0],R_[2][1],R_[2][2]+dy_),(.068,.06,.072),sedV)
+klip('teleport',8,(1420,2048,360,1152),90,teleport,72)
+
+# ---- létající talíř ochutná whisky
+papr,paprN=prusv('paprsek','#8dffb0',1.0,0); kopu=sklo('kopule',1.12); mimo=mt('mimo','#78b86a',.45)
+def talir(t):
+    d=us(t,0,2.2); o_=us(t,5.9,7.4); x=6.4-4.45*d+(-6.5*o_*o_); z=4.4-1.95*d+2.4*o_*o_+.045*math.sin(t*3.3); y=-.35; nk=.38*(1-d)*math.sin(min(1,t/2.2)*math.pi)-.45*(us(t,5.7,6.3)); M=Matrix.Translation((x,y,z))@Matrix.Rotation(nk+.05*math.sin(t*2.6),4,'Y')@Matrix.Rotation(-.09,4,'X')
+    loft_M(M,[(.10,-.13),(.22,-.12),(.44,-.045),(.60,.0),(.605,.018),(.45,.07),(.25,.115),(.22,.12)],1,ocel); loft_M(M,[(.225,.105),(.235,.12),(.225,.14)],1,medV); loft_M(M,[(.12,-.15),(.13,-.14),(.10,-.12)],1,svZ)
+    loft_M(M,[(.215,.125),(.205,.20),(.16,.285),(.08,.33),(.01,.34)],1,kopu)
+    oh=.25*math.sin(t*1.8); koule_M(M,(0,0,.205),(.085,.08,.095),mimo); koule_M(M,(0,0,.14),(.07,.06,.06),mimo)
+    for s_ in (-1,1): koule_M(M@Matrix.Rotation(oh,4,'Z'),(.036*s_,-.070,.215),(.024,.016,.034*(.1 if 3.0<t<3.12 or 4.4<t<4.5 else 1)),tmav,(0,.3*s_,0)); had_M(M,[(.03*s_,0,.28),(.05*s_,0,.32)],[.008,.006],mimo,3); koule_M(M,(.052*s_,0,.322),.012,svO)
+    for i in range(14): a=i/14*6.283+t*.9; koule_M(M,(.53*math.cos(a),.53*math.sin(a),-.012),.026,(svC,svO,svB)[(i+int(t*5))%3])
+    b=us(t,2.5,3.1)-us(t,5.1,5.6)
+    if b>.01:
+        paprN(.9*b*(1+.12*math.sin(t*22)),.26*b); h_=z-.13; zd=.55; loft([(.20,0),(.205,.02),(.12,h_-zd)],1,papr,(x,y,zd)); rn=random.Random(6)
+        for i in range(26): p=(rn.random()+t*(.5+.4*rn.random()))%1; a=rn.uniform(0,6.28)+t*3; r_=(.19-.08*p)*rn.random()**.5; koule((x+r_*math.cos(a),y+r_*math.sin(a),zd+.1+(h_-zd-.15)*p),(.013*b,.013*b,.018*b),svO)
+klip('talir',7.4,(900,2048,0,960),80,talir,72)
+
+# ---- raketa přistane na stole
+plam,plamN=prusv('plamen','#ffb14a',5,.8); jadr=emise('#fff0c8',9); prac,pracN=prusv('prachR','#c9b8a0',.35,.2)
+def raketa(t):
+    x,y=3.3,-.25; d=min(1,t/2.6); h=4.6*(1-d)**2.2; v=us(t,5.0,7.6); h+=5.6*(max(0,(t-5.0)/2.6))**2.4 if t>5 else 0; tah=(1-us(t,2.5,2.8))+us(t,4.5,4.95); ot=.03*math.sin(t*5)*(h>.02); M=Matrix.Translation((x,y,h))@Matrix.Rotation(ot,4,'Y')@Matrix.Rotation(.35,4,'Z')
+    loft_M(M,[(.13,.30),(.20,.38),(.27,.62),(.285,.85),(.25,1.12),(.17,1.36)],1,bilk); loft_M(M,[(.172,1.355),(.12,1.48),(.05,1.60),(.012,1.68)],1,medV); loft_M(M,[(.285,.72),(.292,.735),(.292,.78),(.286,.795)],1,medV); loft_M(M,[(.10,.20),(.135,.22),(.12,.31)],1,sedV); had_M(M,[(0,0,1.66),(0,0,1.84)],[.010,.006],ocel,3); koule_M(M,(0,0,1.85),.02,svC)
+    for i in range(3): # stabilizátory jako nohy
+        F=M@Matrix.Rotation(i*2.094-.5,4,'Z'); had_M(F,[(.22,0,.62),(.40,0,.45),(.47,0,.22),(.50,0,.03)],[.050,.052,.040,.030],medV); koule_M(F,(.50,0,.022),(.06,.06,.022),sedV); plocha_([tuple(F@Vector(p)) for p in ((.24,0,.58),(.41,0,.42),(.475,0,.2),(.30,0,.34),(.17,0,.36))],[(0,1,2,3,4)],cervV)
+    W=M@Matrix.Rotation(-.35,4,'Z'); koule_M(W,(0,-.262,.98),(.095,.035,.095),medV); koule_M(W,(0,-.285,.98),(.07,.02,.07),svO if t%1.7>.12 else tmav)
+    if tah>.02:
+        fl=tah*(1+.15*math.sin(t*41)+.1*math.sin(t*67)); l=.75*fl if h>.8 else max(.02,min(.75*fl,h+.18)); plamN(5*tah,.75*tah); loft_M(M,[(.005,.24-l),(.05,.24-l*.75),(.095,.24-l*.35),(.085,.24)],1,plam); loft_M(M,[(.003,.24-l*.6),(.03,.24-l*.4),(.045,.24)],1,jadr)
+    pr=max(us(t,1.9,2.5)*(1-us(t,2.6,4.2)),us(t,4.6,5.1)*(1-us(t,5.4,7.0)))
+    if pr>.01:
+        pracN(.45,.16*pr); rn=random.Random(8); st=max(0,t-1.9) if t<4.5 else max(0,t-4.6)
+        for i in range(22): a=i/22*6.283+rn.uniform(-.1,.1); r_=.30+(.55+.4*rn.random())*(1-math.exp(-st*1.6)); koule((x+r_*math.cos(a),y+r_*.8*math.sin(a),.07+.05*st*rn.random()),(.17+.08*st,.17+.08*st,.10+.05*st),prac)
+klip('raketa',7.6,(1380,2048,0,1152),80,raketa,64)
+
+# ---- robot připije
+whR=mt('whR','#c0701c',.12,Emission_Color=(*lin('#c0701c'),1),Emission_Strength=.25)
+def robot(t):
+    x=-6.6+5.0*us(t,0,2.8)+8.6*us(t,6.0,9.0); y=2.7; jede=us(t,0,.4)-us(t,2.4,2.8)+us(t,6.0,6.4); pri=us(t,3.3,3.9)-us(t,5.2,5.8); hl_=.45*(us(t,2.8,3.2)-us(t,5.4,5.9)); poh=.012*math.sin(t*26)*jede; M=Matrix.Translation((x,y,poh))@Matrix.Rotation(-.55*jede+.05,4,'Z')@Matrix.Rotation(-.05*(us(t,0,.5)-us(t,.5,1.1))+.09*(us(t,2.2,2.6)-us(t,2.6,3.1)),4,'Y')
+    for s_ in (-1,1): # pásy
+        had_M(M,[(-.30,.26*s_,.16),(.30,.26*s_,.16)],[.155,.155],tmav,4)
+        for i in range(3): koule_M(M@Matrix.Translation(((i-1)*.25,.26*s_-.13*(s_<0)+.0,.16))@Matrix.Rotation(x/.12,4,'Y'),(0,0,0),(.085,.05,.085),medV)
+    loft_M(M,[(.30,.26),(.36,.32),(.38,.60),(.36,.95),(.30,1.03),(.16,1.06)],.82,medV); loft_M(M,[(.385,.52),(.39,.53),(.39,.57),(.385,.58)],.82,ocel); koule_M(M,(0,-.30,.80),(.17,.05,.11),tmav)
+    for i in range(4): koule_M(M,(-.10+.067*i,-.345,.80),(.017,.01,.017+.05*abs(math.sin(t*6+i*1.4))),svO)
+    H=M@Matrix.Translation((0,0,1.10))@Matrix.Rotation(hl_*.5,4,'Z')@Matrix.Rotation(-.10*pri,4,'X'); had_M(H,[(0,0,-.08),(0,0,.08)],[.09,.09],ocel,3); loft_M(H,[(.24,.06),(.30,.10),(.31,.26),(.28,.42),(.18,.50),(.02,.52)],.85,ocel)
+    mr=.12 if 1.5<t<1.62 or 4.5<t<4.62 or 7.2<t<7.3 else 1
+    for s_ in (-1,1): koule_M(H,(.115*s_,-.245,.29),(.082,.05,.082),tmav); koule_M(H,(.115*s_,-.285,.29),(.05,.025,.05*mr),svB); koule_M(H,(.31*s_,0,.27),(.05,.09,.09),medV)
+    had_M(H,[(-.09,-.265,.155),(0,-.275,.14+.0-.02*pri),(.09,-.265,.155)],[.012,.012,.012],tmav,4); had_M(H,[(0,0,.50),(.01,0,.62),(.03*math.sin(t*9)*jede,0,.74)],[.014,.011,.009],ocel,4); koule_M(H,(.03*math.sin(t*9)*jede,0,.76),.035,svC if t%.9<.5 else cervV)
+    L=[(-.36,-.05,.88),(-.55,-.12,.66),(-.50,-.30,.50)]; P_=[(.36,-.05,.88),(.60-.02*pri,-.16,.70+.10*pri),(.56,-.38,.72+.62*pri)]
+    for R_ in (L,P_): had_M(M,R_,[.05,.045,.045],ocel); koule_M(M,R_[0],.085,medV); koule_M(M,R_[1],.062,medV); koule_M(M,R_[2],(.07,.07,.06),medV)
+    G=M@Matrix.Translation(Vector(P_[2])+Vector((0,-.06,.03)))@Matrix.Rotation(.16*math.sin((t-3.9)*5)*(pri>.9),4,'Y'); loft_M(G,[(.09,0),(.10,.01),(.108,.20),(.10,.20),(.092,.025),(.01,.025)],1,mt('skR','#dfe8ea',.05,Transmission_Weight=1.0,IOR=1.12)) if 'skR' not in bpy.data.materials else loft_M(G,[(.09,0),(.10,.01),(.108,.20),(.10,.20),(.092,.025),(.01,.025)],1,bpy.data.materials['skR']); loft_M(G,[(.02,.028),(.088,.03),(.095,.11),(.01,.111)],1,whR)
+    for s_ in (-1,1): had_M(M,[(P_[2][0]+.02*s_,P_[2][1]-.02,P_[2][2]+.03),(P_[2][0]+.12*s_,P_[2][1]-.05,P_[2][2]+.08),(P_[2][0]+.09*s_,P_[2][1]-.16,P_[2][2]+.10)],[.022,.022,.018],ocel,5)
+klip('robot',9,(0,2048,330,900),65,robot,64)
+
+# ---- hologram planety
+hol,holN=prusv('holo','#58c8ff',1.1,.16); hoc,hocN=prusv('holoC','#8fe0ff',2.0,.8); hok,hokN=prusv('holoK','#4ab0ff',.6,.06,.0,1.9); hor,horN=prusv('holoR','#ffb870',1.5,.6)
+def planeta(t):
+    j=(us(t,.5,1.7)-us(t,7.8,8.8)); bl=1 if not (1.1<t<1.2 or 5.3<t<5.36 or 8.1<t<8.2) else .35; pd=us(t,0,.5)-us(t,8.6,9.2); x,y,z=-1.25,1.6,2.15+.04*math.sin(t*1.3); Z_=(x,y,0)
+    if pd>.02: loft([(.26*pd,0),(.28*pd,.012),(.24*pd,.05),(.17*pd,.06)],1,tmav,Z_); loft([(.15*pd,.058),(.16*pd,.064),(.01,.066)],1,svB,Z_)
+    if j<.02: return
+    k=j*bl; holN(1.0*k,.17*k); hocN(1.9*k,.75*k); hokN(.55*k,.09*k); horN(1.5*k,.55*k); r_=.60*(.55+.45*j); loft([(.13,0),(.14,.02),(r_*1.55,z-.05)],1,hok,(x,y,.07))
+    M=Matrix.Translation((x,y,z))@Matrix.Rotation(.38,4,'Y')@Matrix.Rotation(.28,4,'X')@Matrix.Rotation(t*.55,4,'Z'); koule_M(M,(0,0,0),r_,hol); koule_M(M,(0,0,0),r_*.86,hol)
+    def kruh(M_,R_,zz,w,m,n=40,a0=0,a1=6.2832,osa=None): had_M(M_,[(R_*math.cos(a0+(a1-a0)*i/n),R_*math.sin(a0+(a1-a0)*i/n),zz) for i in range(n+1)],[w]*(n+1),m,2)
+    for f in (-60,-30,0,30,60): fr=math.radians(f); kruh(M,r_*math.cos(fr),r_*math.sin(fr),.006,hoc)
+    for i in range(6): kruh(M@Matrix.Rotation(i*math.pi/6,4,'Z')@Matrix.Rotation(math.pi/2,4,'X'),r_,0,.005,hoc)
+    rn=random.Random(12) # kontinenty z teček
+    for i in range(90):
+        a,b=rn.gauss((i%4)*1.6,.30),rn.gauss((-.4,.5,.1,-.1)[i%4],.24); koule_M(M,(r_*1.01*math.cos(b)*math.cos(a),r_*1.01*math.cos(b)*math.sin(a),r_*1.01*math.sin(b)),.026,hor)
+    R0=Matrix.Translation((x,y,z))@Matrix.Rotation(.38,4,'Y')@Matrix.Rotation(.28,4,'X')
+    for i,q_ in enumerate((1.42,1.52,1.60,1.74,1.80)): kruh(R0,r_*q_,0,.012 if i in(1,3) else .006,hoc if i%2 else hor,56)
+    for i,(q_,rych,rr) in enumerate(((2.05,1.1,.075),(1.95,-.7,.05))): a=t*rych+i*2; koule_M(R0,(r_*q_*math.cos(a),r_*q_*math.sin(a),0),rr,hoc)
+klip('planeta',9.2,(150,1090,180,1000),85,planeta,72)
+
+# ---- skok nadsvětelnou rychlostí: stěna zmizí a za barem je vesmír
+tma,tmaN=prusv('vesmir','#03050c',1.0,0); hvM=[prusv('hv%d'%i,b,6,1) for i,b in enumerate(('#ffffff','#a8ccff','#ffe0b8'))]; mlh,mlhN=prusv('mlhV','#3a4a9a',.25,.1); zab,zabN=prusv('zablesk','#dfeaff',3,0)
+def skok(t):
+    v=us(t,0,1.4)-us(t,6.4,7.8); 
+    if v<.004: return
+    sx,sz=.35,3.05; tmaN(1.0,.96*v); plocha_([(-14,11.2,-4),(14,11.2,-4),(14,11.2,12),(-14,11.2,12)],[(0,1,2,3)],tma)
+    rych=us(t,2.0,3.6)-us(t,4.6,5.4); ujeto=.10*t+ (0 if t<2 else 1)*(1.9*max(0,min(t,5.4)-2.0)*.8); rn=random.Random(77)
+    for i,(m_,f) in enumerate(hvM): f(5.5*v*(1+.6*rych),v)
+    for i in range(230):
+        a=rn.uniform(0,6.283); f=(rn.random()+ujeto*(.45+.55*rn.random()))%1; r_=.25+9.5*f*f; vel=(.007+.020*rn.random()**3)*(.45+.8*f); l=(.02+2.6*f*rych*(.5+.5*rn.random())); ca,sa=math.cos(a),math.sin(a)*.8; k=min(1,f*6)*min(1,(1-f)*8)
+        if k<.03: continue
+        A=(sx+ca*r_,11.0,sz+sa*r_); m_=hvM[i%3][0]
+        if rych<.03: koule(A,vel*1.5*k,m_)
+        else: hadice([A,(A[0]+ca*l*.5,11.0,A[2]+sa*l*.5),(A[0]+ca*l,11.0,A[2]+sa*l)],[vel*.4*k,vel*k,vel*1.1*k],m_,3)
+    zb=math.exp(-((t-5.15)/.16)**2)
+    if zb>.02: zabN(.9*zb,.16*zb); plocha_([(-14,10.6,-4),(14,10.6,-4),(14,10.6,12),(-14,10.6,12)],[(0,1,2,3)],zab)
+klip('skok',7.8,(0,2048,0,860),50,skok,40)
 
 print('KONEC',flush=True)
