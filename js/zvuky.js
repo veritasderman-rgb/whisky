@@ -11,15 +11,15 @@ export const ZVUKY = {
   mimik: [[.42, 'postav', 1], [2.7, 'mimik', 1], [3.2, 'mince', .8], [7.2, 'cinknuti', .4]],
   demoni: [[0, 'bludicky', .5], [1.3, 'demon', .9], [4.05, 'dopad', 1], [4.3, 'pes', .7], [4.9, 'pes', .6], [5.65, 'sek', .9], [6, 'kouzlo', .8], [6.95, 'demon', .7], [8, 'sek', .7], [8.7, 'kouzlo', .8], [9.4, 'kouzlo', .8], [10.35, 'sek', 1], [10.6, 'smrt', 1], [14.2, 'bludicky', .4]],
 };
-let kon = null; const ulozene = {};
-export function povol() { try { kon ??= new AudioContext(); kon.resume(); } catch {} }
+let kon = null, ven = null; const ulozene = {};
+export function povol() { try { if (!kon) { kon = new AudioContext(); ven = kon.createDynamicsCompressor(); ven.threshold.value = -10; ven.ratio.value = 12; ven.attack.value = .002; ven.connect(kon.destination); } kon.resume(); } catch {} }
 async function nacti(n) { return ulozene[n] ??= fetch(`zatisi/zvuky/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => kon.decodeAudioData(b)).catch(() => null); }
 export const priprav = k => { if (kon) for (const [, n] of ZVUKY[k] || []) nacti(n); };
 // Ozvučení jedné scénky: krok(čas) volá scéna při každém snímku, ticho() zvuk plynule ukončí
 export function ozvuc(k, hlasitost) {
   const plan = ZVUKY[k]; if (!plan || !kon) return null; const hraje = []; let i = 0; priprav(k);
   return {
-    krok(c) { while (i < plan.length && c >= plan[i][0]) { const [, n, h] = plan[i++], v = hlasitost() / 100; if (v <= 0) continue; nacti(n).then(b => { if (!b || kon.state !== 'running') return; const s = kon.createBufferSource(), g = kon.createGain(); s.buffer = b; g.gain.value = h * v * v * 1.6; s.connect(g).connect(kon.destination); s.start(); hraje.push(g); }); } },
+    krok(c) { while (i < plan.length && c >= plan[i][0]) { const [, n, h] = plan[i++], v = hlasitost() / 100; if (v <= 0) continue; nacti(n).then(async b => { if (!b) return; if (kon.state !== 'running') { await Promise.race([kon.resume(), new Promise(r => setTimeout(r, 400))]).catch(() => {}); if (kon.state !== 'running') return; } const s = kon.createBufferSource(), g = kon.createGain(); s.buffer = b; g.gain.value = h * v * v * 3.2; s.connect(g).connect(ven); s.start(); hraje.push(g); }); } },
     ticho() { for (const g of hraje) { try { g.gain.setTargetAtTime(0, kon.currentTime, .25); } catch {} } },
   };
 }
