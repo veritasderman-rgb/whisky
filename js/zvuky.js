@@ -1,12 +1,15 @@
 // Zvuky scének: kdy (vteřina scénky), co (zatisi/zvuky/*.m4a), jak nahlas (0–1). Prohlížeč je pustí až po kliknutí na „Začít večer“.
 export const ZVUKY = {
   nalev: [[.15, 'zatka', .8], [2.85, 'nalev', .9], [7.2, 'postav', .8]], sklenka: [[.2, 'sklenka', .7], [3.35, 'sklenka', .7]], kniha: [[.3, 'kniha', .7], [2.9, 'kniha', .7]],
-  postava: [[0, 'kroky', .55], [3.4, 'cinknuti', .9], [4.7, 'kroky', .55]], postava_zpet: [[0, 'kroky', .55], [4.1, 'cinknuti', .9], [5, 'kroky', .55]], dudak: [[0, 'dudy', .75]], kocka: [[.3, 'mys', .5], [2.6, 'kocka', .8]], trpaslik: [[1.3, 'trpaslik', .8]],
-  drak: [[0, 'drak', 1]], letajici: [[.2, 'stranky', .6]], krouzky: [[0, 'puf', .7], [1.5, 'puf', .7], [3, 'puf', .7]], kostka: [[.35, 'kostka', 1], [.95, 'kostka', .7], [1.4, 'kostka', .5], [1.7, 'kostka', .3]],
-  lochneska: [[.45, 'vynor', .8], [2.1, 'lochneska', .8], [5.1, 'vynor', .7]], andilek: [[.2, 'andel', .8]], darek: [[.2, 'rolnicky', .8]], prsten: [[.1, 'prsten', .8]], runy: [[.4, 'runy', .8]], orel: [[.2, 'orel', .7]], pruvod: [[0, 'pruvod', .8]],
-  pavouk: [[.3, 'pavouk', .6], [4.6, 'pavouk', .5]], bludicky: [[.8, 'bludicky', .7]], netopyr: [[.2, 'netopyr', .8]], lektvar: [[.4, 'lektvar', .7]], vodnik: [[.9, 'vodnik', .8]], pani: [[.8, 'pani', .7]], havran: [[.3, 'kridla', .7], [2.9, 'havran', .9], [6.4, 'kridla', .7]],
-  teleport: [[0, 'teleport', .8], [5.6, 'teleport', .8]], talir: [[.3, 'talir', .7]], raketa: [[0, 'raketa1', 1], [4.6, 'raketa2', 1]], robot: [[0, 'robot', .7], [3.3, 'pip', .7], [6, 'robot', .7]], planeta: [[.3, 'planeta', .6]], skok: [[1.4, 'skok', 1]],
+  postava: [[0, 'kroky', .55], [3.4, 'cinknuti', .9], [4.7, 'kroky', .55]], postava_zpet: [[0, 'kroky', .55], [4.1, 'cinknuti', .9], [5, 'kroky', .55]], dudak: [[0, 'dudy', .75]], kocka: [[.8, 'mys', .5], [4.6, 'kocka', .8], [6, 'mys', .5]], trpaslik: [[1.3, 'trpaslik', .8]],
+  drak: [[.5, 'drak', 1]], letajici: [[.2, 'stranky', .6]], krouzky: [[0, 'puf', .7], [1.1, 'puf', .7], [2.1, 'puf', .7]], kostka: [[.4, 'kostka', 1], [.66, 'kostka', .45], [.8, 'kostka', .58], [.93, 'kostka', .42], [1.02, 'kostka', .55], [1.22, 'kostka', .77], [1.37, 'kostka', .48], [2.3, 'fanfara', .6]],
+  lochneska: [[.45, 'vynor', .8], [2.1, 'lochneska', .8], [5.1, 'vynor', .7]], andilek: [[.2, 'andel', .8]], darek: [[.2, 'rolnicky', .8]], prsten: [[.1, 'prsten', .8]], runy: [[.4, 'runy', .8]], orel: [[1, 'orel', .7]], pruvod: [[0, 'pruvod', .8]],
+  pavouk: [[.2, 'pavouk', .6], [4, 'pavouk', .5]], bludicky: [[.8, 'bludicky', .7]], netopyr: [[.3, 'netopyr', .8], [1.6, 'netopyr', .45]], lektvar: [[.4, 'lektvar', .7]], vodnik: [[.9, 'vodnik', .8]], pani: [[.8, 'pani', .7]], havran: [[.7, 'kostka', .25], [1.3, 'kostka', .25], [1.9, 'kostka', .25], [2.5, 'kostka', .25], [4.9, 'havran', .9], [5.5, 'havran', .9], [7.1, 'kostka', .25], [7.6, 'kostka', .25], [8.1, 'kostka', .25]],
+  teleport: [[.1, 'teleport', .8], [5.9, 'teleport', .8]], talir: [[.3, 'talir', .7], [2.5, 'teleport', .4]], raketa: [[0, 'raketa1', 1], [4.6, 'raketa2', 1]], robot: [[0, 'robot', .7], [3.3, 'pip', .7], [6.4, 'robot', .7]], planeta: [[.3, 'planeta', .6]], skok: [[1.4, 'skok', 1]],
   jiskry: [[0, 'jiskry', .8]], zarovka: [[0, 'zarovka', .6]], auto: [[.2, 'auto', .7]],
+  mec: [[.3, 'jiskry', .5], [.4, 'teleport', .4], [2.68, 'mec', 1], [3.2, 'bludicky', .4]],
+  mimik: [[.42, 'postav', 1], [2.7, 'mimik', 1], [3.2, 'mince', .8], [7.2, 'cinknuti', .4]],
+  demoni: [[0, 'bludicky', .5], [1.3, 'demon', .9], [4.05, 'dopad', 1], [4.3, 'pes', .7], [4.9, 'pes', .6], [5.65, 'sek', .9], [6, 'kouzlo', .8], [6.95, 'demon', .7], [8, 'sek', .7], [8.7, 'kouzlo', .8], [9.4, 'kouzlo', .8], [10.35, 'sek', 1], [10.6, 'smrt', 1], [14.2, 'bludicky', .4]],
 };
 let kon = null; const ulozene = {};
 export function povol() { try { kon ??= new AudioContext(); kon.resume(); } catch {} }

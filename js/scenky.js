@@ -1,9 +1,10 @@
 // Scénky v zátiší u krbu: klíč (stejný jako v js/zatisi.js) a název na ovladači
 export const SCENKY = [
   ['Na baru', [['nalev', 'Dolít sklenku'], ['postava', 'Host vymění lahev'], ['sklenka', 'Posunout sklenku'], ['kniha', 'Půjčit si knihu'], ['jiskry', 'Jiskry z krbu'], ['zarovka', 'Zabliká žárovka'], ['auto', 'Venku projede auto']]],
-  ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Andílek a jeho podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška']]],
-  ['Kouzla', [['drak', 'Stín draka'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou']]],
-  ['Ze severských ság', [['prsten', 'Prsten'], ['runy', 'Runy'], ['orel', 'Stín orla'], ['pruvod', 'Průvod poutníků'], ['pavouk', 'Pavouk']]],
+  ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Anděl si bere svůj podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška']]],
+  ['Kouzla', [['drak', 'Drak'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou']]],
+  ['Z dračího doupěte', [['mec', 'Meč v desce stolu'], ['mimik', 'Truhla, která kouše'], ['demoni', 'Bitva s démonem']]],
+  ['Ze severských ság', [['prsten', 'Prsten'], ['runy', 'Runy'], ['orel', 'Orel'], ['pruvod', 'Průvod poutníků'], ['pavouk', 'Pavouk']]],
   ['Z vesmíru', [['teleport', 'Teleport'], ['talir', 'Létající talíř'], ['raketa', 'Přistání rakety'], ['robot', 'Robot připije'], ['planeta', 'Hologram planety'], ['skok', 'Nadsvětelný skok']]],
   ['Ze slovanských pověstí', [['bludicky', 'Bludičky'], ['netopyr', 'Netopýr'], ['lektvar', 'Lektvar'], ['vodnik', 'Vodník'], ['pani', 'Bílá paní'], ['havran', 'Havran']]],
 ];

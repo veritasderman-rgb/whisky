@@ -23,7 +23,7 @@ Dokud `HESLO` chybí, portál nikoho nepustí dál.
 - QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
 - Deník funguje i bez signálu, zápis se odešle po připojení.
 - `data/tahaky.js`: tahák pro hostitele ke každé whisky (první věta, historka, chuť, závěr). Otevírá se tlačítkem Tahák v ovládání a v katalogu, na televizi se neukazuje. Nová whisky funguje i bez něj.
-- `zatisi/`: zátiší podle domácího baru jako pozadí k jazzu (tlačítko Zátiší u krbu). Světla z Blenderu (`nastroje/lahve/zatisi.py`) skládá a plameny počítá `js/zatisi.js`, žádná smyčka se neopakuje. Zhruba jednou za dvě minuty se něco stane: jiskry, blikající žárovka, auto za oknem, nebo scénka z videa. Scénky (`zatisi/klipy/*.mp4`) kreslí `nastroje/lahve/scenky.py` v Blenderu (spouští `spust.py`), `videa.py` z nich skládá videa (vlevo barva, vpravo průhlednost; u nalévání, sklenky a knihy vlevo světla, vpravo oheň). Whisky ve sklence ubývá asi 7 minut a pak se dolije. Po návštěvě hosta je na stole jiná lahev (`zatisi/lahve`). Klávesa E na televizi scénku vyvolá hned.
+- `zatisi/`: zátiší podle domácího baru jako pozadí k jazzu (tlačítko Zátiší u krbu). Světla z Blenderu (`nastroje/lahve/zatisi.py`) skládá a plameny počítá `js/zatisi.js`, žádná smyčka se neopakuje. Zhruba jednou za dvě minuty se něco stane: jiskry, blikající žárovka, auto za oknem, nebo scénka z videa. Scénky (`zatisi/klipy/*.mp4`) kreslí `nastroje/lahve/scenky.py` v Blenderu (spouští `spust.py`), `videa.py` z nich skládá videa (vlevo barva, vpravo průhlednost; u nalévání, sklenky a knihy vlevo světla, vpravo oheň). Nové scénky s hotovými modely kreslí `nastroje/lahve/scenky2.py` a `sceny2.py` (také Blender), kouř počítá vlastní řešič v C (`nastroje/kour`) a výsledný klip skládá `sklad.py`. Whisky ve sklence ubývá asi 7 minut a pak se dolije. Po návštěvě hosta je na stole jiná lahev (`zatisi/lahve`). Klávesa E na televizi scénku vyvolá hned.
 - `js/scenky.js`: seznam scének pro ovladač (oddíl Scénky u krbu). `HOTOVE` určuje, které už mají video. Ovladač posílá `trik: 'klíč:čas'` ve společném stavu, televize ho zahraje jen čerstvý (do 3 minut).
 - Po minutě bez ovládání text na televizi ustoupí (klidový režim), vrátí ho jakýkoli příkaz nebo myš.
 - Whisky se do večera započítá po 45 vteřinách na obrazovce, nebo když se u ní jde na další krok. Večer se uzavře tlačítkem, nebo sám po 8 hodinách bez další whisky. Vítěz se počítá ze známek v deníku od začátku večera.
@@ -44,6 +44,32 @@ Místo pro přelet nad mapou doplň do `js/mista.js`. Po větší změně zvyš 
 šipky nebo mezerník = kroky degustace, `M` = mapa, `V` = video, `Q` = QR kód, `K` = konec večera, `F` = celá obrazovka, `J` nebo `Esc` = zpět k jazzu
 
 Lahve jsou vlastní 3D kresby s vlastní etiketou, ne fotografie výrobků. Písma EB Garamond a Cormorant Garamond (SIL OFL), three.js, qrcode-generator (MIT), d3-geo a topojson-client (ISC).
+
+## Modely a autoři
+
+Scénky u krbu používají modely ze Sketchfabu pod licencí [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modely jsou upravené a rozhýbané pro potřeby scén.
+
+| Autor | Model | Scénka |
+|---|---|---|
+| matisosanimation | Bat | Netopýr |
+| s8819296 (Pigcraft) | Corrupted Archangel Six Wings Boss | Anděl si bere svůj podíl |
+| LasquetiSpice | Animated Astronaut Character | Teleport |
+| Desertsage | Toy Rocket 4K | Přistání rakety |
+| sebslom | UFO | Létající talíř |
+| Yandrack | Cute Home Robot | Robot připije |
+| Spinnee | Flint Maw | Drak |
+| Evil_Katz | An Animated Cat | Kočka a myš |
+| meewn | Field Mouse | Kočka a myš |
+| GremorySaiyan | White Eagle Animation Fast Fly | Orel |
+| warrenblyth | American Crow V1 | Havran |
+| Nikita2013 | Goliath birdeater | Pavouk |
+| M_Michalak | Gradient Fantasy Sword | Meč v desce stolu |
+| joseph.payeur | Mimic_Chest | Truhla, která kouše |
+| ArtistForge16 (danielcr677) | HellDemon Reborn | Bitva s démonem |
+| manoeldarochadeoliveira | Solus The Knight | Bitva s démonem |
+| alienkatgames | Sorceress | Bitva s démonem |
+| Tim0 | Infernal Magma Hound | Bitva s démonem |
+| bsishir | Ruined Column | Bitva s démonem |
 
 ## Lahve na televizi
 
