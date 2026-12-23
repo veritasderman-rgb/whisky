@@ -7,7 +7,7 @@ const VRSTVY = ['lampy', 'zaklad', 'f1', 'f2', 'f3', 'maska', 'a1', 'a2', 'a3', 
 // v = výřez v obrazu 2048 x 1152 (x0, x1, y0, y1); typ 1 = celý výřez scény, 2 = postava za věcmi na stole, 3 = před nimi; drz = [čas, na kolik vteřin se zastaví]
 const KLIPY = {
   sklenka: { v: [480, 900, 740, 1110], typ: 1, drz: [2.5, 25] }, kniha: { v: [0, 620, 700, 1060], typ: 1, drz: [2.66, 40] },
-  postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 40, 960], typ: 2 }, trpaslik: { v: [420, 920, 370, 860], typ: 2 },
+  postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 40, 960], typ: 2 }, trpaslik: { v: [420, 1010, 370, 860], typ: 2 },
   drak: { v: [0, 2048, 0, 960], typ: 2, stin: .8 }, letajici: { v: [0, 1150, 0, 640], typ: 2 }, krouzky: { v: [0, 2048, 0, 1000], typ: 3 }, kostka: { v: [840, 2048, 760, 1152], typ: 3, drz: [3.3, 20] },
   lochneska: { v: [600, 940, 560, 1040], typ: 3 }, andilek: { v: [1000, 2048, 0, 900], typ: 3 }, darek: { v: [0, 1500, 60, 900], typ: 2, drz: [2.95, 75] },
   prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, strom: { v: [0, 2048, 0, 860], typ: 2 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },

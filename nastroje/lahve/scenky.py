@@ -1,5 +1,5 @@
 # Schované scénky do zátiší: blender -b --factory-startup -P scenky.py -- jen=kocka,kostka krok=20 (krok = jen každý n-tý snímek na zkoušku)
-import os, bmesh, random
+import os, sys, bmesh, random
 K=os.path.dirname(os.path.abspath(__file__)); zs=open(os.path.join(K,'zatisi.py'),encoding='utf-8').read()
 a=zs.index("vyb=['laphroaig-10'"); zs=zs[:a]+"POLICKA=[]\n"+zs[a:]
 zs=zs.replace("    x+=q['R']*s+.40+rnd.uniform(0,.06); i+=1","    POLICKA.append((id,ob,x)); x+=q['R']*s+.40+rnd.uniform(0,.06); i+=1").replace("id='vecer'; D[id]","PRED=set(bpy.data.objects); id='vecer'; D[id]").replace("# --- světla auta","POPREDI=[o for o in bpy.data.objects if o not in PRED]\n# --- světla auta").replace("karta('k1',","K1=karta('k1',")
@@ -80,7 +80,8 @@ def loft(prof,dy,m,loc=(0,0,0),rot=(0,0,0),seg=None):
 def plocha_(v,f,m,sm_=False): o=mesh('pl',v,f,m,sm_); TMP.append(o); return o
 def uklid():
     for o in TMP:
-        d=o.data; t=o.type; bpy.data.objects.remove(o); (bpy.data.meshes if t=='MESH' else bpy.data.curves).remove(d)
+        d=o.data; t=o.type; bpy.data.objects.remove(o)
+        if not d.use_fake_user: (bpy.data.meshes if t=='MESH' else bpy.data.curves).remove(d)
     TMP.clear()
 import traceback
 def klip(jm,*a_,**k_):
@@ -123,8 +124,8 @@ def kapalina_(vf,M,objem=None,rovina=None,sklon=(0,0),mt_=None,jm='kap'):
     b=rez(rovina); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(me); b.free(); zak.free(); hrana=[abs(p.normal.dot(n))<.999 for p in me.polygons]; me.polygons.foreach_set('use_smooth',hrana); o=bpy.data.objects.new(jm,me); col.objects.link(o); me.materials.append(mt_); TMP.append(o); return o,rovina
 def objem_(vf,h):
     b=bmesh.new(); me=bpy.data.meshes.new('t'); me.from_pydata(vf[0],[],vf[1]); b.from_mesh(me); g=bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0,h),plane_no=(0,0,1),clear_outer=True); bmesh.ops.holes_fill(b,edges=[x for x in g['geom_cut'] if isinstance(x,bmesh.types.BMEdge)],sides=0); v=abs(b.calc_volume()); b.free(); bpy.data.meshes.remove(me); return v
-def plny(jm,delka,v,fn,spp=112,po=None):
-    if not chci(jm): return
+def plny(jm,delka,v,fn,spp=112,po=None,od=0,vzdy=False):
+    if not (vzdy or chci(jm)): return
     FPS=30
     S.render.film_transparent=False; stul=bpy.data.objects['stul']; stul.is_shadow_catcher=False; vid={}
     for o in bpy.data.objects:
@@ -132,7 +133,7 @@ def plny(jm,delka,v,fn,spp=112,po=None):
     for o in POPREDI: o.visible_shadow=not o.name.startswith(('k1','k2','k3')); o.visible_diffuse=o.visible_shadow
     for o in (K1,K2,K3): o.visible_shadow=o.visible_diffuse=False
     sl=os.path.join(VEN,jm); os.makedirs(sl,exist_ok=True); N=int(delka*FPS); C.samples=spp; t0=time.time(); S.render.resolution_percentage=100
-    for i in range(0,N,KROK):
+    for i in range(od,N,KROK):
         if os.path.exists(os.path.join(sl,f'{i:04d}_o.webp')): continue
         fn(i/FPS)
         for k,sk in (('s',SK['lampy']+SK['zaklad']),('o',SK['f1']+SK['f2']+SK['f3'])): pul(os.path.join(sl,f'{i:04d}_{k}'),v,sk)
@@ -232,9 +233,12 @@ def nalevani(id):
         for o in LAHEV: o.hide_render=False
         for o in POLICKA[3][1]: o.hide_render=False
         g1[1].hide_render=False; K1.location=(.62,2.0,.85); K1.scale=(1.35,1,2.1); K1.rotation_euler=(0,0,0); K2.location=(2.05,1.0,.42); K2.scale=(.85,1,.5)
-    plny('nalev_'+id,8.1,(620,1520,90,1110),fn,po=po)
+    plny('nalev_'+id,8.1,(620,1520,90,1110),fn)
+    # sklenka ještě jednou bez pomocného světla za ní; videa.py z toho vezme místo nad hladinou, aby tam nebyl bílý odraz
+    def fh(t): fn(t); K2.location=(0,0,-9)
+    plny('nalevh_'+id,8.1,(1290,1486,660,900),fh,po=po,od=78,vzdy=True)
 for id in ('vecer','lagavulin-16','the-macallan-12-double-cask'):
-    if chci('nalev_'+id): nalevani(id)
+    if chci('nalev_'+id) or chci('nalevh_'+id): nalevani(id)
 
 # sklenka: šťouchnutí, tření, dojezd, whisky se zhoupne; po pauze zpátky
 def cesta(t):
@@ -266,27 +270,36 @@ BOT=POLICKA[3]; bx=BOT[2]; PUV=[tuple(o.location) for o in BOT[1]]
 def telo(x,y,z,nat,m1,m2,ry=0):
     loft([(.6,-6.5),(1.75,-3),(1.8,1.2),(1.72,2.6)],.68,kal,(x,y,z),(0,ry,nat)); loft([(1.72,2.4),(1.72,3.2),(1.95,5.0),(2.1,6.4),(1.85,7.2),(.7,7.7),(.55,8.4)],.60,m2,(x,y,z),(0,ry,nat))
 def ruka(a,b,c,m,r=.5,dl=True): hadice([a,((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),b,((c[0]+b[0])/2,(c[1]+b[1])/2,(c[2]+b[2])/2),c],[r*1.25,r*1.1,r*.95,r*.8,r*.62],m); dl and koule(c,(.40,.34,.36),kuze)
-def visi(h,b,st=1):
-    # volně svěšená ruka: hřbet, čtyři pokrčené prsty a palec, natočená ve směru předloktí
-    d=Vector(h)-Vector(b); d.normalize(); e=Vector((d.z,0,-d.x)); e.normalize(); h=Vector(h); f=Vector((0,-1,0))
-    hadice([tuple(h-d*.14),tuple(h+d*.02)],[.36,.34],bila_m,8); hadice([tuple(h+d*k) for k in (-.05,.12,.36,.60,.72)],[.22,.27,.31,.27,.16],kuze,8)
-    for i in range(4):
-        z=h+d*(.62-.02*abs(i-1.3))+e*(.20-.135*i)*st; k=1-.10*abs(i-1.2); hadice([tuple(z),tuple(z+d*.20*k+f*.03),tuple(z+d*.37*k+f*.12),tuple(z+d*.46*k+f*.24)],[.092,.088,.078,.06],kuze,6)
-    p=h+d*.16+e*.24*st; hadice([tuple(p),tuple(p+d*.20+e*.12*st+f*.08),tuple(p+d*.40+e*.10*st+f*.14)],[.11,.10,.07],kuze,6)
-bila_m=mt('manzeta','#cfc4ae',.9)
+sys.path.insert(0,K); from ruce import ruka_sit,ruka_matice,POZY
+bila_m=mt('manzeta','#cfc4ae',.9); nehet=mt('nehet','#d8a48c',.28); SITE={}
+def poza(a,b=None,g=0,zved=()):
+    # poloha prstů: a, nebo přechod mezi a a b (v osmi krocích), případně zvednuté prsty při hraní
+    g=round(g*8)/8; kl=(a,b,g,tuple(zved))
+    if kl not in SITE:
+        A,B=POZY[a],POZY[b or a]; mx=lambda p,q:p*(1-g)+q*g
+        POZY['_']=dict(o=[tuple(mx(p,q)-(24 if (i in zved and n==0) else 0) for n,(p,q) in enumerate(zip(x,y))) for i,(x,y) in enumerate(zip(A['o'],B['o']))],r=[mx(p,q) for p,q in zip(A['r'],B['r'])],p=(mx(A['p'][0],B['p'][0]),mx(A['p'][1],B['p'][1]),tuple(mx(p,q) for p,q in zip(A['p'][2],B['p'][2]))))
+        m=ruka_sit('_',kuze,nehet); m.use_fake_user=True; SITE[kl]=m
+    return SITE[kl]
+def dlan(sit,M,m_rukav):
+    o=bpy.data.objects.new('ruka',sit); col.objects.link(o); o.matrix_world=M; TMP.append(o)
+    w=M.to_3x3()@Vector((0,0,1)); z=M.translation; hadice([tuple(z-w*.42),tuple(z-w*.20),tuple(z-w*.08)],[.33,.325,.31],m_rukav,6)
+def smerQ(w,v,prava): M=ruka_matice((0,0,0),w,v,True).to_3x3(); return M.to_quaternion()
 def postava(t):
-    jde=us(t,0,2.6)-us(t,4.6,7.6); x=-13+14.2*jde; krok=math.sin(t*6.4)*(1 if t<2.4 or t>4.8 else .1); z=-.1+.12*abs(krok); y=8.0; na=.0; 
+    jde=us(t,0,2.6)-us(t,4.6,7.6); x=-13+13.4*jde; krok=math.sin(t*6.4)*(1 if t<2.4 or t>4.8 else .1); z=-.1+.12*abs(krok); y=8.0
     telo(x,y,z,.05*krok,kos,ves,.02*krok)
-    s=(x+2.0,y+.1,6.5+z); sah=us(t,2.3,3.3)-us(t,4.0,5.0); drz=t>3.45
-    klid_=(x+2.35+.5*krok*.6,y-.5,2.2+z); nes=(x+2.2,y-1.0,3.9+z); cil=(bx-.05,BOT[1][0].location.y*0+PUV[0][1]-.42,4.65); vych=nes if drz else klid_
-    h=tuple(vych[i]*(1-sah)+cil[i]*sah for i in range(3)); lok=((s[0]+h[0])/2+.55*(1-sah*.6),(s[1]+h[1])/2-.5,(s[2]+h[2])/2-.75+.4*sah); uchop=sah>.35 or drz; ruka(s,lok,h,kos,dl=uchop)
-    if not uchop: visi(h,lok,-1)
-    for i in range(4 if uchop else 0): hadice([(h[0]-.3,h[1]-.05,h[2]+.24-i*.15),(h[0]-.05,h[1]-.40,h[2]+.24-i*.15),(h[0]+.28,h[1]-.2,h[2]+.24-i*.15)],.085,kuze,5)
-    s2=(x-2.0,y+.1,6.5+z); h2=(x-2.4-.4*krok,y-.5,2.1+z); l2=(x-2.65-.15*krok,y+.15,4.2+z); ruka(s2,l2,h2,kos,dl=False); visi(h2,l2,1)
+    s=Vector((x+2.0,y+.1,6.5+z)); sah=us(t,2.3,3.3)-us(t,4.0,5.0); drz=t>3.45; po_=t>3.6
+    # levá ruka: svěšená -> k lahvi (dlaň za lahví, prsty ji obejmou zepředu) -> nese ji pryč
+    UCH=4.65-3.441; wR,vR=Vector((1,-.05,.05)).normalized(),Vector((.05,1,0)); lah=Vector((PUV[0][0],PUV[0][1],PUV[0][2]+UCH)); cil=lah-wR*.60+vR*.50
+    if po_: vych=Vector((x+2.55,y-1.75,4.15+z)); wV,vV=Vector((-.80,-.55,.06)),Vector((.55,-.80,.05))
+    else: vych=Vector((x+2.45+.5*krok*.6,y-.45,2.5+z)); wV,vV=Vector((.10,-.10+.12*krok,-1)),Vector((1,-.50,0))
+    h=vych*(1-sah)+cil*sah; lok=Vector(((s.x+h.x)/2+.55*(1-sah*.6)+(.25*(1-sah) if po_ else 0),(s.y+h.y)/2+(.75 if po_ else .25)*(1-sah)-.5*sah,(s.z+h.z)/2-(.95 if po_ else .55)+(.7 if po_ else .3)*sah)); zr=Matrix.Diagonal((-1,1,1)) # levá ruka je zrcadlená
+    lv=lambda w,v: ruka_matice((0,0,0),Vector((-w[0],w[1],w[2])),Vector((-v[0],v[1],v[2])),True).to_3x3().to_quaternion()
+    Q=lv(wV,vV).slerp(lv(wR,vR),sah).to_matrix(); ML=zr@Q; g=us(t,2.95,3.42) if t<3.6 else 1
+    ruka(tuple(s),tuple(lok),tuple(h-(ML@Vector((0,0,1)))*.10),kos,dl=False); dlan(poza('visi','svira',g),Matrix.Translation(h)@ML.to_4x4(),bila_m)
+    s2=(x-2.0,y+.1,6.5+z); h2=(x-2.5-.35*krok,y-.45,2.5+z); l2=(x-2.65-.15*krok,y+.20,4.4+z); wP=Vector((-.10,-.10-.12*krok,-1)); ruka(s2,l2,h2,kos,dl=False); dlan(poza('visi'),ruka_matice(h2,wP,(-1,-.50,0),True),bila_m)
+    b_=h+(ML@Vector((0,0,1)))*.60-(ML@Vector((0,1,0)))*.50-Vector((0,0,UCH))
     for o,p_ in zip(BOT[1],PUV):
-        o.visible_camera=drz
-        if drz: o.location=(h[0]+.05,h[1]+.42,h[2]-(4.65-3.441)+0)
-        else: o.location=p_
+        o.visible_camera=drz; o.location=tuple(b_) if drz else p_
 klip('postava',7.6,(0,2048,0,860),50,postava)
 for o,p_ in zip(BOT[1],PUV): o.location=p_; o.visible_camera=False
 
@@ -309,7 +322,10 @@ def dudak(t):
     for i in range(3): koule((x-.15+i*.25,y-1.75,1.2+z+.05*math.sin(t*5.6+i)),(.05,.05,.35),drv)
     koule((x-1.2,y-1.25,5.0+z),(1.5,.85,.95+.06*math.sin(t*2.4)),vak,(0,.25,0))
     for i in range(3): hadice([(x-1.6+i*.35,y-.9,5.6),(x-2.2+i*.55,y-.2,8.0),(x-2.6+i*.7,y,10.5)],.14,drv); koule((x-1.95+i*.45,y-.55,6.7),(.2,.2,.12),slon)
-    h=(x+.6,y-2.2,3.9+z); hadice([(x+.2,y-1.6,6.2),(x+.45,y-2.0,4.8),(x+.7,y-2.3,2.9)],[.09,.1,.16],drv); ruka((x+2.0,y,6.5+z),(x+2.5,y-1.1,4.6+z),(h[0]+.1,h[1],h[2]+.15*math.sin(t*9)),sako); ruka((x-2.0,y,6.5+z),(x-1.5,y-2.0,4.3+z),(x+.4,y-2.15,4.8+.1*math.sin(t*11)),sako)
+    pis=[Vector((x+.2,y-1.6,6.2+z*.5)),Vector((x+.42,y-2.0,4.8+z*.7)),Vector((x+.62,y-2.35,2.5+z))]; hadice([tuple(p) for p in pis],[.09,.10,.17],drv)
+    takt=int(t*6.5); rn=random.Random(takt*7+3); zv=[tuple(i for i in range(4) if rn.random()<.38) for _ in range(2)]; zv[1]=tuple(i for i in zv[1] if i!=3)
+    for prava,C,lk,rm in ((False,Vector((x+.55,y-2.22,3.45+z)),(x+3.0,y-1.2,4.2+z),(x+2.0,y,6.5+z)),(True,Vector((x+.36,y-1.95,4.75+z)),(x-2.35,y-1.5,4.15+z),(x-2.0,y,6.5+z))):
+        w=Vector((1 if prava else -1,-.08,-.12 if not prava else .02)).normalized(); v=Vector((0,-1,.10)); zp=C-w*1.22+v*.33; M=ruka_matice(zp,w,v,prava); ruka(rm,lk,tuple(zp-w*.10),sako,dl=False); dlan(poza('hraje',zved=zv[prava]),M,bila_m)
 klip('dudak',9,(0,2048,0,860),50,dudak)
 
 # ---- 3. kočka za myší po zadní hraně stolu
@@ -332,9 +348,9 @@ def kocka(t):
 klip('kocka',9.6,(0,2048,40,960),62,kocka)
 
 # ---- 4. trpaslík vykoukne zpoza stolu
-hel=mt('helma','#8d8f92',.32,Metallic=1); zl=mt('zlato','#c99a45',.3,Metallic=1); vous=mt('vous','#a4491c',.85); ple=mt('ple','#d09a78',.5); bi=mt('bel','#f2ede2',.3); du=mt('duh','#2a1a10',.2)
+hel=mt('helma','#8d8f92',.32,Metallic=1); zl=mt('zlato','#c99a45',.3,Metallic=1); vous=mt('vous','#a4491c',.85); ple=mt('ple','#d09a78',.5); bi=mt('bel','#f2ede2',.3); du=mt('duh','#2a1a10',.2); hal=mt('halena','#4d5a30',.9)
 def trp(t):
-    v=us(t,.2,1.2)-us(t,5.4,6.0); x,y=-1.95,5.35; z=-2.75+2.35*v+.05*math.sin(t*2.2); n_=.55*(us(t,1.6,2.1)-us(t,2.6,3.1))+.75*(us(t,3.2,3.6)) ; r=(0,0,n_)
+    v=us(t,.2,1.2)-us(t,5.4,6.0); x,y=-1.95,5.35; z=-3.25+2.85*v+.05*math.sin(t*2.2); n_=.55*(us(t,1.6,2.1)-us(t,2.6,3.1))+.75*(us(t,3.2,3.6)) ; r=(0,0,n_)
     def P(a,b,c): return (x+a*math.cos(n_)-b*math.sin(n_),y+a*math.sin(n_)+b*math.cos(n_),z+c)
     koule(P(0,0,1.6),(.72,.66,.78),ple); loft([(.78,0),(.79,.1),(.74,.42),(.5,.76),(.04,.92)],.95,hel,P(0,0,1.86)); loft([(.80,0),(.83,.03),(.83,.17),(.80,.2)],.95,zl,P(0,0,1.8)); 
     for s_ in (-1,1): hadice([P(.72*s_,0,2.1),P(1.1*s_,0,2.25),P(1.2*s_,0,2.75)],[.17,.13,.03],bi)
@@ -343,8 +359,9 @@ def trp(t):
     for s_ in (-1,1): koule(P(.27*s_,-.58,1.72),(.13,.08,.12*mz),bi); koule(P(.27*s_+.03,-.655,1.72),(.06,.03,.07*mz),du); koule(P(.28*s_,-.58,1.90+.05*us(t,3.4,3.8)),(.2,.1,.06),vous,(0,-.2*s_,n_))
     for s_ in (-1,1):
         pr=us(t,.7,1.2)-us(t,5.3,5.6); 
-        for i in range(4): koule((x+1.15*s_+(i-1.5)*.2,4.12,-.02+.12*pr-.4*(1-pr)),(.1,.2,.11),ple)
-klip('trpaslik',6.1,(420,920,370,860),80,trp,64)
+        M=ruka_matice((x+1.22*s_,4.95+.35*(1-pr),.17-1.0*(1-pr)),(-.10*s_,-1,-.02-.35*(1-pr)),(0,.05,1),s_<0,.92)@Matrix.Diagonal((1.18,1.15,.92,1)); dlan(poza('stul'),M,hal)
+        z_=M.translation; hadice([(z_.x+.05*s_,z_.y+1.5,z_.z-1.3),(z_.x+.03*s_,z_.y+.8,z_.z-.25),(z_.x,z_.y+.12,z_.z)],[.46,.42,.34],hal)
+klip('trpaslik',6.1,(420,1010,370,860),80,trp,64)
 
 # ---- 5. stín draka
 stin=emise('#000000',0)

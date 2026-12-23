@@ -33,7 +33,11 @@ for j in sys.argv[2].split(','):
         e0,e1=en(np.maximum(r0,0)),en(np.maximum(r1,0))
         def g():
             for p in F:
-                n0,n1=lo(p).astype(np.float32),lo(p.replace('_s.','_o.')).astype(np.float32); d=np.maximum(np.abs(en(n0)-e0).max(2),np.abs(en(n1)-e1).max(2)); d=cv2.GaussianBlur(d,(0,0),1.6); w=np.clip((d-.022)/.03,0,1); w=cv2.GaussianBlur(cv2.dilate(w,np.ones((9,9),np.uint8)),(0,0),3)[...,None]
+                n0,n1=lo(p).astype(np.float32),lo(p.replace('_s.','_o.')).astype(np.float32); i=int(os.path.basename(p)[:4]); h=f"{IN}/{j.replace('nalev_','nalevh_')}/{i:04d}_s.webp"
+                if j.startswith('nalev_') and os.path.exists(h): # nad hladinou obraz bez pomocného světla
+                    u=min(1,max(0,(i/30-2.83)/2.35)); hl=.375+.285*u**.62; ly=576+2873*(-(.584+(hl-2.35)*.999)/(12.887+(2.35-hl)*.0453)); k=np.clip((ly-np.arange(660,900))/3+.5,0,1)[:,None,None].astype(np.float32)
+                    b=(slice(570,810),slice(670,866)); n0[b]=n0[b]*(1-k)+lo(h)*k; n1[b]=n1[b]*(1-k)+lo(h.replace('_s.','_o.'))*k
+                d=np.maximum(np.abs(en(n0)-e0).max(2),np.abs(en(n1)-e1).max(2)); d=cv2.GaussianBlur(d,(0,0),1.6); w=np.clip((d-.022)/.03,0,1); w=cv2.GaussianBlur(cv2.dilate(w,np.ones((9,9),np.uint8)),(0,0),3)[...,None]
                 yield np.ascontiguousarray(np.concatenate([enc(s*(1-w)+n0*g0*w),enc(f*(1-w)+n1*g1*w)],1))
         ff(j,(x1-x0)*2,y1-y0,30,g(),19)
     else:
