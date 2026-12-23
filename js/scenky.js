@@ -1,18 +1,19 @@
 // Scénky v zátiší u krbu: klíč (stejný jako v js/zatisi.js) a název na ovladači
 export const SCENKY = [
   ['Na baru', [['nalev', 'Dolít sklenku'], ['postava', 'Host vymění lahev'], ['sklenka', 'Posunout sklenku'], ['kniha', 'Půjčit si knihu'], ['jiskry', 'Jiskry z krbu'], ['zarovka', 'Zabliká žárovka'], ['auto', 'Venku projede auto']]],
-  ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Anděl si bere svůj podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška']]],
-  ['Kouzla', [['drak', 'Drak'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou']]],
+  ['Návštěvy', [['dudak', 'Dudák'], ['kocka', 'Kočka a myš'], ['trpaslik', 'Trpaslík'], ['andilek', 'Anděl si bere svůj podíl'], ['lochneska', 'Lochneska ve sklence'], ['darek', 'Dárek od Ježíška'], ['ovce', 'Ovce na baru'], ['sachy', 'Šachy dohrají partii'], ['kotlik', 'Destilační kotlík'], ['lod', 'Pirátská loď']]],
+  ['Kouzla', [['drak', 'Drak'], ['letajici', 'Létající kniha'], ['krouzky', 'Kouřové kroužky'], ['kostka', 'Hod dvacetistěnkou'], ['fenix', 'Fénix z krbu'], ['kostlivec', 'Kostlivec z knihy'], ['golem', 'Golem z kamenů']]],
+  ['Roční období', [['silvestr', 'Silvestr'], ['vlacek', 'Vánoční vláček'], ['velikonoce', 'Velikonoční vajíčko'], ['carodejnice', 'Čarodějnice'], ['leto', 'Světlušky a bouřka'], ['podzim', 'Podzimní vítr a ježek'], ['halloween', 'Dýně']]],
   ['Z dračího doupěte', [['mec', 'Meč v desce stolu'], ['mimik', 'Truhla, která kouše'], ['demoni', 'Bitva s démonem']]],
   ['Ze severských ság', [['prsten', 'Prsten'], ['runy', 'Runy'], ['orel', 'Orel'], ['pruvod', 'Průvod poutníků'], ['pavouk', 'Pavouk']]],
   ['Z vesmíru', [['teleport', 'Teleport'], ['talir', 'Létající talíř'], ['raketa', 'Přistání rakety'], ['robot', 'Robot připije'], ['planeta', 'Hologram planety'], ['skok', 'Nadsvětelný skok']]],
   ['Ze slovanských pověstí', [['bludicky', 'Bludičky'], ['netopyr', 'Netopýr'], ['lektvar', 'Lektvar'], ['vodnik', 'Vodník'], ['pani', 'Bílá paní'], ['havran', 'Havran']]],
 ];
 // Které scénky už mají vykreslené video v zatisi/klipy; ostatní se neukazují ani samy nehrají
-export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok', 'mimik']);
+export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok', 'mimik', 'mec']);
 
 // Scénky, které samy přijdou jen v daném období (z ovladače kdykoli)
-export const SEZONA = { darek: ['vanoce'] };
+export const SEZONA = { darek: ['vanoce'], vlacek: ['vanoce'], silvestr: ['silvestr'], velikonoce: ['velikonoce'], carodejnice: ['jaro', 'halloween'], leto: ['leto'], podzim: ['podzim', 'halloween'], halloween: ['halloween'] };
 // Která scénka patří ke které whisky: po návratu ke krbu přijde první z nich, která ten večer ještě nebyla
 const K_LAHVI = {
   'ardbeg-an-oa': ['raketa', 'planeta'], 'ardbeg-wee-beastie-5': ['drak'], 'lagavulin-16': ['jiskry', 'krouzky'], 'caol-ila-moch': ['bludicky'], 'highland-park-12': ['orel', 'runy'], 'kilkerran-12': ['pani', 'dudak'], 'the-macallan-12-double-cask': ['prsten', 'andilek'],

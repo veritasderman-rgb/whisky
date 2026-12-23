@@ -73,6 +73,19 @@ Scénky u krbu používají modely ze Sketchfabu pod licencí [CC BY 4.0](https:
 | alienkatgames | Sorceress | Bitva s démonem |
 | Tim0 | Infernal Magma Hound | Bitva s démonem |
 | bsishir | Ruined Column | Bitva s démonem |
+| Northcliffe | Dwarf Warrior | Trpaslík |
+| norberto3d | phoenix bird | Fénix z krbu |
+| danielmclogan | Skeleton animated | Kostlivec z knihy |
+| Okopchi | Sheep animation lowpoly | Ovce na baru |
+| olemuzyka | Pirate Ship | Pirátská loď |
+| cmzw | Wooden Chess Set | Šachy dohrají partii |
+| Sirolalo | Bottle of Champagne | Silvestr |
+| Sasha.Vladyka | Stylized Toy Train | Vánoční vláček |
+| bluekiwi.dog | Hare (animated) | Velikonoční vajíčko |
+| BBangzip | Stylized Red/Black dragon_baby | Velikonoční vajíčko |
+| massive-graphisme | Bewitched | Čarodějnice |
+| zhaoqinzzq | hedgehog 3d model | Podzimní vítr a ježek |
+| Nathanson | Halloween pumpkin | Dýně |
 
 ## Lahve na televizi
 

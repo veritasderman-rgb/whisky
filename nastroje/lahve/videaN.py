@@ -9,7 +9,7 @@ _D='d=np.abs(en(N)-en(O)).max(2); d=cv2.GaussianBlur(d,(0,0),1.5)'; assert _D in
 _src=_src.replace('(N2/(O+1e-3))','((N2+.004)/(O+.004))').replace(_D,'df=en(N)-en(O); d=np.maximum(np.abs(cv2.GaussianBlur(df,(0,0),2.5)).max(2),cv2.GaussianBlur(np.abs(df).max(2),(0,0),1.5)-.045)')
 _ns=dict(vars(sklad)); exec(_src,_ns); rozdil=_ns['rozdil']
 P=argparse.ArgumentParser(); P.add_argument('sl'); P.add_argument('klice'); P.add_argument('--cast',action='store_true'); P.add_argument('--out',default='/home/claude/whisky/zatisi/klipy_nove'); P.add_argument('--prah',type=float,default=0); A=P.parse_args()
-N=dict(teleport=196,raketa=196,andilek=216,talir=187,kostka=182,netopyr=105,drak=144,orel=124,havran=206,robot=216,kocka=235,pavouk=175,mimik=206,mec=206,demoni=374,krouzky=182,andel2=211,lektvar=201,skok=206,trpaslik=226)
+N=dict(teleport=196,raketa=196,andilek=216,talir=187,kostka=182,netopyr=105,drak=144,orel=124,havran=206,robot=216,kocka=235,pavouk=175,mimik=206,mec=206,demoni=374,krouzky=182,andel2=211,lektvar=201,skok=206,trpaslik=225,silvestr=225,vlacek=264,lod=261,fenix=249,sachy=242,kostlivec=249,kotlik=256,ovce=230,golem=244,velikonoce=249,carodejnice=187,leto=240,podzim=240,halloween=235)
 KOUR='/home/claude/kour'
 enc=lambda x:((np.maximum(x,0)/(1+np.maximum(x,0)))**(1/2.2)*255+.5).clip(0,255).astype(np.uint8)
 def vycisti(c,a,p):

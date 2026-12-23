@@ -119,7 +119,7 @@ def ulozw(exr,ven,alfa=False):
     else: x=np.maximum(a[:,:3],0); a[:,:3]=(x/(1+x))**(1/2.2)
     a[:,3]=1; r=bpy.data.images.new('o',w,h,alpha=False); r.colorspace_settings.name='sRGB'; r.pixels.foreach_set(a.ravel()); r.file_format='WEBP'; r.filepath_raw=ven; r.save(quality=60 if alfa else 96); bpy.data.images.remove(r)
 def klipN(jm,delka,v,proc,fn,spp=56,maska=True):
-    sl=os.path.join(VEN,jm); os.makedirs(sl,exist_ok=True); N=int(delka*FPS); S.render.resolution_percentage=int(proc*PROC); t0=time.time(); sviti(SVETLO)
+    spp=max(4,int(spp*float(O2.get('sppk',1)))); sl=os.path.join(VEN,jm); os.makedirs(sl,exist_ok=True); N=int(delka*FPS); S.render.resolution_percentage=int(proc*PROC); t0=time.time(); sviti(SVETLO)
     for l in SK['f1']+SK['f2']+SK['f3']:
         if l.type=='LIGHT' and not l.get('p'): l['p']=l.data.energy; l.data.energy*=.47
     vyrez(v); st=bpy.data.objects['stul']; st.is_shadow_catcher=False
@@ -134,6 +134,8 @@ def klipN(jm,delka,v,proc,fn,spp=56,maska=True):
         if os.path.exists(f'{sl}/{i:04d}_n.webp') and (not maska or os.path.exists(f'{sl}/{i:04d}_m.webp')): continue
         try: fn(i/FPS)
         except Exception: print('CHYBA',jm,i,traceback.format_exc()[-900:],flush=True); raise SystemExit
+        for o in MEK: # svítící objemy nestíní
+            if o.data.materials and o.data.materials[0] and o.data.materials[0].use_nodes and any(n.type=='OUTPUT_MATERIAL' and n.inputs['Volume'].is_linked for n in o.data.materials[0].node_tree.nodes): o.visible_shadow=False
         pev=[o for m in AKT for o in m.ms]+[o for o in TMP if o not in MEK]+PEV; bpy.context.view_layer.update()
         _cam(True); S.render.film_transparent=False; C.samples=spp
         for o in pev+MEK: o.visible_camera=True
@@ -153,5 +155,5 @@ def klipN(jm,delka,v,proc,fn,spp=56,maska=True):
     S.render.film_transparent=True; print('HOTOVO',jm,N,round(time.time()-t0,1),flush=True)
 PEV=[]
 def ch(n): return n in JEN
-exec(open(os.path.join(K0,O2.get('sc') or next((v for k,v in {'andel2':'sceny4.py','lektvar':'sceny4.py','skok':'sceny4.py','trpaslik':'sceny3.py','lochneska2':'sceny3.py'}.items() if k in JEN),'sceny2.py')),encoding='utf-8').read())
+exec(open(os.path.join(K0,O2.get('sc') or next((v for k,v in {'andel2':'sceny4.py','lektvar':'sceny4.py','skok':'sceny4.py','trpaslik':'sceny3.py','lochneska2':'sceny3.py',**dict.fromkeys(('silvestr','vlacek','lod','fenix','sachy','kostlivec','kotlik','ovce','golem','velikonoce','carodejnice','leto','podzim','halloween'),'sceny5.py')}.items() if k in JEN),'sceny2.py')),encoding='utf-8').read())
 print('KONEC',flush=True)

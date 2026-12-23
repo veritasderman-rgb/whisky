@@ -9,7 +9,7 @@ const VRSTVY = ['lampy', 'zaklad', 'f1', 'f2', 'f3', 'maska', 'a1', 'a2', 'a3', 
 // v = výřez v obrazu 2048 x 1152 (x0, x1, y0, y1); typ 1 = celý výřez scény, 2 = postava za věcmi na stole, 3 = před nimi; drz = [čas, na kolik vteřin se zastaví], pije = [od, do] vteřin videa, kdy ubývá whisky
 const KLIPY = {
   sklenka: { v: [480, 900, 740, 1110], typ: 1, drz: [2.5, 25] }, kniha: { v: [0, 620, 700, 1060], typ: 1, drz: [2.66, 40] },
-  postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 60, 1152], typ: 3 }, trpaslik: { v: [420, 1010, 370, 860], typ: 2 },
+  postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 60, 1152], typ: 3 }, trpaslik: { v: [0, 2048, 520, 1152], typ: 3 },
   drak: { v: [0, 2048, 0, 1152], typ: 3 }, letajici: { v: [0, 1150, 0, 640], typ: 2 }, krouzky: { v: [0, 2048, 60, 1140], typ: 3 }, kostka: { v: [560, 2048, 260, 1152], typ: 3 },
   lochneska: { v: [600, 940, 560, 1110], typ: 1 }, andilek: { v: [0, 2048, 0, 1152], typ: 3, pije: [4.7, 6.4] }, darek: { v: [0, 1500, 60, 900], typ: 2, drz: [2.95, 75] },
   prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 1000], typ: 3 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [0, 2048, 640, 1152], typ: 3 },
@@ -17,6 +17,8 @@ const KLIPY = {
   teleport: { v: [960, 2048, 120, 1152], typ: 3 }, talir: { v: [760, 2048, 0, 1152], typ: 3, pije: [3, 5.5] }, raketa: { v: [1100, 2048, 0, 1152], typ: 3 }, robot: { v: [1100, 2048, 420, 1152], typ: 3 },
   planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 1152], typ: 3 },
   mimik: { v: [1000, 2048, 120, 1152], typ: 3 },
+  mec: { v: [1240, 2048, 0, 1152], typ: 3 },
+  silvestr: { v: [0, 2048, 0, 1152], typ: 3 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
 const VS = `#version 300 es
@@ -125,7 +127,7 @@ export class Zatisi {
     if (this.dolij) { this.hl = Math.min(1, this.hl + dt / 6); if (this.hl >= 1) this.dolij = false; } else this.hl = Math.max(0, this.hl - dt / 420); if (!this.dolij && this.hl < .05 && !this.ud) this.udalost('nalev');
     const A = [0, 0, 0, 0, 0], g2 = this.g; let mrk = 1, vzpl = 0, J = -1, kryt = 0, stri = 0; const ud = this.ud, ub = ud ? t - ud.t0 : 0;
     if (ud?.klip && ud.hraje) {
-      const v = ud.video, c = v.currentTime, K = ud.klip, zb = v.duration - c; ud.zvuk?.krok(c); if (c !== ud.posl && v.readyState > 1) { this.nahraj(12, v); ud.posl = c; }
+      const v = ud.video, c = v.currentTime, K = ud.klip, zb = v.duration - c; ud.zvuk?.krok(c); if (ud.k === 'leto' && c > 4.6 && !ud.uder) ud.uder = this.okno.uder = true; if (c !== ud.posl && v.readyState > 1) { this.nahraj(12, v); ud.posl = c; }
       if (K.drz && !ud.drzel && c >= K.drz[0]) { ud.drzel = t + K.drz[1]; v.pause(); } if (ud.drzel && v.paused && t > ud.drzel && zb > .05) v.play();
       // plynulý nástup a odchod, ať není vidět šev
       const od = (ud.od ??= t); kryt = Math.min(1, (t - od) / (K.typ === 1 ? .3 : .12)); const konec = v.ended || zb <= .04; if (konec && !(ud.drzel && t < ud.drzel)) { ud.kon ??= t; kryt = Math.max(0, 1 - (t - ud.kon) / (K.typ === 1 ? .35 : K.drz ? 1.4 : .15)); if (ud.k === 'nalev') this.hl = 1; }
