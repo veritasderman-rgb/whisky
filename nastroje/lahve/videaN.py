@@ -9,7 +9,7 @@ _D='d=np.abs(en(N)-en(O)).max(2); d=cv2.GaussianBlur(d,(0,0),1.5)'; assert _D in
 _src=_src.replace('(N2/(O+1e-3))','((N2+.004)/(O+.004))').replace(_D,'df=en(N)-en(O); d=np.maximum(np.abs(cv2.GaussianBlur(df,(0,0),2.5)).max(2),cv2.GaussianBlur(np.abs(df).max(2),(0,0),1.5)-.045)')
 _ns=dict(vars(sklad)); exec(_src,_ns); rozdil=_ns['rozdil']
 P=argparse.ArgumentParser(); P.add_argument('sl'); P.add_argument('klice'); P.add_argument('--cast',action='store_true'); P.add_argument('--out',default='/home/claude/whisky/zatisi/klipy_nove'); P.add_argument('--prah',type=float,default=0); A=P.parse_args()
-N=dict(teleport=196,raketa=196,andilek=216,talir=187,kostka=182,netopyr=105,drak=144,orel=124,havran=206,robot=216,kocka=235,pavouk=175,mimik=206,mec=206,demoni=374,krouzky=182)
+N=dict(teleport=196,raketa=196,andilek=216,talir=187,kostka=182,netopyr=105,drak=144,orel=124,havran=206,robot=216,kocka=235,pavouk=175,mimik=206,mec=206,demoni=374,krouzky=182,andel2=211,lektvar=201,skok=206,trpaslik=226)
 KOUR='/home/claude/kour'
 enc=lambda x:((np.maximum(x,0)/(1+np.maximum(x,0)))**(1/2.2)*255+.5).clip(0,255).astype(np.uint8)
 def vycisti(c,a,p):
@@ -26,7 +26,9 @@ def snimek(jm,i):
     if jm=='krouzky':
         q=np.load(f'{KOUR}/kr/{i:04d}.npy').astype(np.float32); c,a=q[...,:3],q[...,3:4]
     else:
-        c,a=rozdil(A.sl,jm,i,kour_ra(i) if jm=='raketa' else None)
+        kp=f'{KOUR}/{jm}/{i:04d}.npy'; c,a=rozdil(A.sl,jm,i,kour_ra(i) if jm=='raketa' else np.load(kp) if jm=='lektvar' and os.path.exists(kp) else None)
+        if jm=='skok': # po dobu letu kryje celý obraz (oheň pod ním dál hoří), na krajích se prolne
+            t=i/24; us=lambda x,p,q:(lambda y:y*y*(3-2*y))(min(1,max(0,(x-p)/(q-p)))); f=us(t,.9,1.5)*(1-us(t,7.35,8.0)); Nn=sklad.dek(f'{A.sl}/{jm}/{i:04d}_n.webp'); c,a=c*(1-f)+Nn*f,a*(1-f)+f
     if jm in PRAZDNE and PRAZDNE[jm](i): c,a=c*0,a*0
     if A.prah: c,a=vycisti(c,a,A.prah)
     h,w=a.shape[0]//2*2,a.shape[1]//2*2

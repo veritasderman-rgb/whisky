@@ -24,7 +24,7 @@ if ch('andel2'):
         aurN((.20+.24*st+.7*zab)*s_); mek(koule((x,y+.75,z+1.6),(1.75,.9,1.7),aur)); svAN((.14*st+.5*zab)*s_,t*.3,-t*.2); valec_(svA,(x,y+.3,.01),1.3,.45,6) if st>.01 else None
         u=(t-4.12)/.6
         if 0<u<1: svetlo('a6',(x,y-.4,.3),'#ffd890',90*(1-u)**2,.2)
-        jiskry_(t,130,lambda s:tuple(drA(s)+Vector((.8*math.sin(s*47),.5*math.sin(s*91),1.2+.6*math.sin(s*133)))),per,.010,7,1.4,-.35,.1,4.2,(.3,.25,.2)); jiskry_(t,26,lambda s:(x+1.0*math.sin(s*31),y+.2,z+1.3),per,.011,8,2.0,-.25,4.4,6.6,(.25,.2,.1)); jiskry_(t,90,lambda s:(x+.9*math.sin(s*50),y+.3*math.cos(s*37),.2+2.4*((s*9.7)%1)),per,.013,9,1.7,.45,6.5,8.0,(.5,.4,.9))
+        jiskry_(t,130,lambda s:tuple(drA(s)+Vector((.8*math.sin(s*47),.5*math.sin(s*91),1.2+.6*math.sin(s*133)))),per,.010,7,1.4,-.35,.1,4.2,(.3,.25,.2)); jiskry_(t,26,lambda s:(x+1.2*math.sin(s*31),y+.5*math.sin(s*57),z+1.3+1.1*math.sin(s*83)),per,.011,8,2.0,-.25,4.4,6.6,(.25,.2,.1)); jiskry_(t,90,lambda s:(x+.9*math.sin(s*50),y+.3*math.cos(s*37),.2+2.4*((s*9.7)%1)),per,.013,9,1.7,.45,6.5,8.0,(.5,.4,.9))
         rn=random.Random(12)
         for i in range(34): # peří
             t0=6.55+1.3*rn.random() if i>9 else 3.75+.6*rn.random(); a,b,c,d_=[rn.uniform(-1,1) for _ in range(4)]; w=t-t0; zv=1.9 if i>9 else 2.3
