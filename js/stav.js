@@ -4,7 +4,7 @@ const KEY = 'whisky-stav';
 const ch = new BroadcastChannel('whisky');
 export const KROKY = ['Představení', 'Vůně', 'Chuť', 'Dozvuk', 'Odkud ta chuť', 'Historie', 'Perlička'];
 // Zvyš při každé změně scény: ovládání pak pozná, že na televizi běží stará verze.
-export const VERZE = 12;
+export const VERZE = 13;
 const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, let: 0, music: 0, own: '', play: true, vol: 55, fire: 25, zvuk: 60, bg: 'video', mapa: true, qr: false, trik: '', vypito: [] };
 
 let stav = { ...VYCHOZI };
