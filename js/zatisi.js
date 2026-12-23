@@ -1,5 +1,6 @@
-import { HOTOVE } from './scenky.js';
-import { ozvuc } from './zvuky.js';
+import { HOTOVE, SEZONA } from './scenky.js';
+import { ozvuc, jeden, smycka } from './zvuky.js';
+import { Okno, SIRKA, VYSKA } from './okno.js';
 // Zátiší k jazzu podle domácího baru. Světla (žárovky, krb, základ) jsou zvlášť vykreslené v Blenderu a míchají se živě,
 // plameny se počítají tady. Pohyb je schválně pomalý, aby nepřitahoval pozornost.
 // Jednou za minutu až dvě a půl se něco stane. Scénky jsou krátká videa z Blenderu (nastroje/lahve/scenky.py), v paměti je vždy jen jedno.
@@ -9,11 +10,11 @@ const VRSTVY = ['lampy', 'zaklad', 'f1', 'f2', 'f3', 'maska', 'a1', 'a2', 'a3', 
 const KLIPY = {
   sklenka: { v: [480, 900, 740, 1110], typ: 1, drz: [2.5, 25] }, kniha: { v: [0, 620, 700, 1060], typ: 1, drz: [2.66, 40] },
   postava: { v: [0, 2048, 0, 860], typ: 2 }, dudak: { v: [0, 2048, 0, 860], typ: 2 }, kocka: { v: [0, 2048, 40, 960], typ: 2 }, trpaslik: { v: [420, 1010, 370, 860], typ: 2 },
-  drak: { v: [0, 2048, 0, 960], typ: 2, stin: .8 }, letajici: { v: [0, 1150, 0, 640], typ: 2 }, krouzky: { v: [0, 2048, 60, 1140], typ: 3 }, kostka: { v: [560, 2048, 260, 1152], typ: 3 },
+  drak: { v: [0, 2048, 0, 1152], typ: 3 }, letajici: { v: [0, 1150, 0, 640], typ: 2 }, krouzky: { v: [0, 2048, 60, 1140], typ: 3 }, kostka: { v: [560, 2048, 260, 1152], typ: 3 },
   lochneska: { v: [600, 940, 560, 1110], typ: 1 }, andilek: { v: [0, 2048, 0, 1152], typ: 3, pije: [4.7, 6.4] }, darek: { v: [0, 1500, 60, 900], typ: 2, drz: [2.95, 75] },
-  prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 760], typ: 2, stin: .8 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
-  bludicky: { v: [0, 2048, 180, 960], typ: 2 }, netopyr: { v: [0, 2048, 0, 1060], typ: 3 }, lektvar: { v: [1000, 2048, 300, 1152], typ: 3 }, vodnik: { v: [1380, 2048, 480, 1010], typ: 2 }, pani: { v: [0, 2048, 0, 860], typ: 2 }, havran: { v: [0, 1700, 120, 960], typ: 2 },
-  teleport: { v: [960, 2048, 120, 1152], typ: 3 }, talir: { v: [760, 2048, 0, 1152], typ: 3, pije: [3, 5.5] }, raketa: { v: [1100, 2048, 0, 1152], typ: 3 }, robot: { v: [0, 2048, 330, 900], typ: 2 },
+  prsten: { v: [840, 2048, 760, 1152], typ: 3, drz: [4.9, 15] }, runy: { v: [0, 720, 480, 880], typ: 2 }, orel: { v: [0, 2048, 0, 1000], typ: 3 }, pruvod: { v: [0, 2048, 0, 860], typ: 2 }, pavouk: { v: [600, 940, 0, 760], typ: 3 },
+  bludicky: { v: [0, 2048, 180, 960], typ: 2 }, netopyr: { v: [0, 2048, 0, 1060], typ: 3 }, lektvar: { v: [1000, 2048, 300, 1152], typ: 3 }, vodnik: { v: [1380, 2048, 480, 1010], typ: 2 }, pani: { v: [0, 2048, 0, 860], typ: 2 }, havran: { v: [900, 2048, 280, 1152], typ: 3 },
+  teleport: { v: [960, 2048, 120, 1152], typ: 3 }, talir: { v: [760, 2048, 0, 1152], typ: 3, pije: [3, 5.5] }, raketa: { v: [1100, 2048, 0, 1152], typ: 3 }, robot: { v: [1100, 2048, 420, 1152], typ: 3 },
   planeta: { v: [150, 1090, 180, 1000], typ: 2 }, skok: { v: [0, 2048, 0, 1152], typ: 3 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
@@ -21,13 +22,17 @@ const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D t0,t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15; uniform vec2 uR; uniform float uT; uniform float uV[5]; uniform float uA[5]; uniform vec3 uJ; uniform float uH; uniform vec4 uKv; uniform vec3 uKt; uniform vec3 uL; out vec4 o;
+uniform sampler2D t0,t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15; uniform vec2 uR; uniform float uT; uniform float uV[5]; uniform float uA[5]; uniform vec3 uJ; uniform float uH; uniform vec4 uKv; uniform vec3 uKt; uniform vec3 uL; uniform vec3 uO; out vec4 o;
 vec3 lo(vec3 e){ vec3 a=min(pow(e,vec3(2.2)),.985); return a/(1.-a); }
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*n(p); p=p*2.03+7.1; a*=.5; } return s; }
 vec3 vid(vec2 v,vec2 r,float pul){ v=clamp(v/r,vec2(.003),vec2(.997)); return texture(t12,vec2((v.x+pul)*.5,v.y)).rgb; }
 float kraj(vec2 v,vec2 r,float w){ vec2 a=smoothstep(vec2(0.),vec2(w),v)*smoothstep(vec2(0.),vec2(w),r-v); return a.x*a.y; }
+// okno na zdi mezi trubkou a krbem; obraz je v dolní části textury t14
+const vec4 OK=vec4(828.,1302.,392.,722.);
+float h1(vec2 p){ return fract(sin(dot(p,vec2(12.989,78.233)))*43758.5453); }
+vec3 okno(vec2 v){ return lo(texture(t14,(vec2(488.,1152.)+clamp(v,vec2(1.),vec2(473.,329.)))/vec2(2048.,1482.)).rgb); }
 void main(){
   vec2 px=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y); float a=min(uR.x/1920.,uR.y/1080.),b=max(uR.x/1920.,uR.y/1080.),m=min(b,a*1.16);
   vec2 q=(px-uR*.5)/m; vec2 z=q/(1.012+.010*sin(uT*.047)); vec2 u=z/vec2(2048.,1152.)+.5;
@@ -41,12 +46,22 @@ void main(){
     popr=max(popr,mix(lo(texture(t13,w+2.*d).rgb).r,lo(texture(t15,w+2.*d).rgb).r,uL.x)); } }
   // mezera po lahvi na polici
   { vec2 v=X-vec2(1230.,0.),R=vec2(240.,330.); if(uL.y>0.&&v.x>0.&&v.x<R.x&&v.y<R.y){ vec2 w=(clamp(v,vec2(1.),R-1.)+vec2(0.,1152.))/vec2(2048.,1482.); vec3 e=lo(texture(t14,w).rgb)*st+lo(texture(t14,w+vec2(240./2048.,0.)).rgb)*oh; c=mix(c,e,kraj(v+vec2(0.,30.),R+vec2(0.,30.),14.)*uL.y); } }
+  if(uO.x>0.){ vec2 v=X-OK.xz,R=OK.yw-OK.xz; if(v.x>-60.&&v.y>-60.&&v.x<R.x+60.&&v.y<R.y+60.){ float vne=length(max(max(-v,v-R),0.)); if(vne>0.) c*=1.-.35*exp(-vne/14.)*uO.x*(1.-popr); }
+    if(v.x>0.&&v.y>0.&&v.x<R.x&&v.y<R.y) c=mix(c,okno(v),kraj(v,R,5.)*(1.-popr)*uO.x);
+    // odraz okna na desce stolu
+    if(X.y>834.&&X.y<1150.&&v.x>-30.&&v.x<R.x+30.){ float h=X.y-834.; vec3 z=vec3(0.); float g0=h1(gl_FragCoord.xy); for(int i=0;i<12;i++){ float q=float(i)+g0; z+=okno(vec2(v.x+(h1(gl_FragCoord.xy+q*7.)-.5)*34.,clamp(R.y-h*.85+(q-6.)*13.,2.,R.y-32.))); } c+=z/12.*.10*(1.-popr)*smoothstep(-30.,40.,v.x)*smoothstep(R.x+30.,R.x-40.,v.x)*smoothstep(310.,60.,h)*uO.x; } }
   // hladina v přední sklence
   { vec2 v=X-vec2(1290.,660.),R=vec2(196.,420.); if(uH<.999&&v.x>0.&&v.y>0.&&v.x<R.x&&v.y<R.y){ vec3 e=vec3(0.); for(int i=0;i<5;i++) e+=lo(texture(t11,(v+vec2(float(i)*196.,0.))/vec2(980.,420.)).rgb)*uV[i];
     float cx=1387.,yL=mix(906.,829.,uH), w=74.*pow(clamp(uH*.94+.06,0.,1.),.36), pl=X.y>918.?uH:smoothstep(-1.5,1.5,X.y-yL); vec3 pln=c; c=mix(c,mix(e,pln,pl),kraj(v,R,12.));
     float el=length(vec2((X.x-cx)/w,(X.y-yL)/8.)); if(uH>.01){ vec2 g=vec2(cx+(X.x-cx)*74./w,829.+(X.y-yL))/vec2(2048.,1152.); vec3 hl=lo(texture(t0,g).rgb)*uV[0]+lo(texture(t1,g).rgb)*uV[1]+lo(texture(t2,g).rgb)*uV[2]+lo(texture(t3,g).rgb)*uV[3]+lo(texture(t4,g).rgb)*uV[4]; c=mix(c,hl,smoothstep(1.06,.94,el)); } } }
   // celý výřez scény: nalévání, sklenka, kniha
-  if(uKt.x==1.){ vec2 v=X-uKv.xz,R=uKv.yw-uKv.xz; if(v.x>0.&&v.y>0.&&v.x<R.x&&v.y<R.y){ vec3 e=lo(vid(v,R,0.))*st+lo(vid(v,R,1.))*oh; vec2 l=uKv.x<1.?vec2(30.,0.):vec2(0.); c=mix(c,e,kraj(v+l,R+l,18.)*uKt.y); } }
+  if(uKt.x==1.){ vec2 v=X-uKv.xz,R=uKv.yw-uKv.xz; if(v.x>0.&&v.y>0.&&v.x<R.x&&v.y<R.y){ vec3 e=lo(vid(v,R,0.))*st+lo(vid(v,R,1.))*oh; vec2 l=uKv.x<1.?vec2(30.,0.):vec2(0.); float kr=kraj(v+l,R+l,18.)*uKt.y;
+    // při nalévání je zeď součástí videa: okno se pozná podle barvy zdi, takže prosvítá i čirým sklem
+    vec2 w=X-OK.xz,W=OK.yw-OK.xz; if(uO.x>0.&&uKt.z>1.5&&w.x>0.&&w.y>0.&&w.x<W.x&&w.y<W.y){ vec3 s=lo(vid(v,R,0.)); float zd=(1.-smoothstep(.12,.4,abs(s.r-s.g*1.03)/(s.g+.002)))*(1.-smoothstep(.028,.042,s.g))*smoothstep(.002,.0055,s.g); e=mix(e,okno(w),zd*kraj(w,W,5.)*uO.x); }
+    c=mix(c,e,kr); } }
+  // žárovičky na polici: Vánoce, Silvestr, Halloween
+  if(uO.z>0.&&X.x>1030.&&X.y>325.&&X.y<425.) for(int i=0;i<18;i++){ float s=float(i); vec2 r=vec2(1066.+s*57.,356.+22.*abs(sin(s*1.5708*.5+.4))); float l=length(X-r); if(l>46.) continue; float z=.62+.38*sin(uT*(.7+h(vec2(s,1.)))+s*2.4); int b=int(mod(s,4.)); vec3 k=uO.z<1.5?(b==0?vec3(1.,.30,.10):b==1?vec3(1.,.62,.20):b==2?vec3(.25,.85,.30):vec3(.30,.50,1.)):uO.z<2.5?vec3(1.,.68,.28):(b==1||b==3?vec3(.62,.22,1.):vec3(1.,.36,.05)); c+=k*z*(1.-popr)*(smoothstep(9.,6.,l)*.95+exp(-l*l/330.)*.16); }
+  c*=1.+uO.y;
   // světla auta
   if(uA[0]+uA[1]+uA[2]+uA[3]+uA[4]>0.) c+=(1.-uL.z*popr)*(lo(texture(t6,u).rgb)*uA[0]+lo(texture(t7,u).rgb)*uA[1]+lo(texture(t8,u).rgb)*uA[2]+lo(texture(t9,u).rgb)*uA[3]+lo(texture(t10,u).rgb)*uA[4]);
   // plameny za poleny, jen v otvoru krbu
@@ -76,14 +91,15 @@ export class Zatisi {
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
     addEventListener('resize', () => this.velikost()); this.velikost();
     this.tex = [];
-    this.pripraveno = Promise.all([...VRSTVY.map(n => n && obr(`zatisi/${n}.webp`)), obr('zatisi/lahve/vecer.webp')]).then(o => { const vecer = o.pop(); o[12] = document.createElement('canvas'); o[13] = o[15] = vecer; o.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, this.tex[i] = g.createTexture()); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, x); g.uniform1i(this.u('t' + i), i); }); this.je = true; });
+    this.pripraveno = Promise.all([...VRSTVY.map(n => n && obr(`zatisi/${n}.webp`)), obr('zatisi/lahve/vecer.webp')]).then(o => { this.okno = new Okno(); this.okno.naZvuk = (n, za, h = .9) => jeden(n, za, h, this.hlasitost?.() ?? 0); const vecer = o.pop(); o[12] = document.createElement('canvas'); o[13] = o[15] = vecer; o.forEach((x, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, this.tex[i] = g.createTexture()); for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, x); g.uniform1i(this.u('t' + i), i); }); this.je = true; });
   }
   velikost() { const d = Math.min(devicePixelRatio, 1.25); this.c.width = innerWidth * d; this.c.height = innerHeight * d; this.g.viewport(0, 0, this.c.width, this.c.height); if (this.je) this.snimek(this.t || 0); }
   nahraj(i, x) { const g = this.g; g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, this.tex[i]); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, x); }
   // k = co se má stát; bez parametru bere z promíchaného balíčku, takže se nic neopakuje, dokud neproběhne všechno
   udalost(k) {
     if (this.ud || !this.je) return; const m = new Date().getMonth(), d = new Date().getDate();
-    if (!k) { if (!this.balik?.length) { this.balik = ['jiskry', 'zarovka', 'auto', 'jiskry', 'postava', 'postava', ...Object.keys(KLIPY).filter(x => x !== 'postava')].filter(x => HOTOVE.has(x)); for (let i = this.balik.length; i-- > 1;) { const n = Math.floor(Math.random() * (i + 1)); [this.balik[i], this.balik[n]] = [this.balik[n], this.balik[i]]; } } k = this.balik.pop(); if (k === 'darek' && !(m === 11 || (m === 0 && d < 7))) return this.udalost(); }
+    if (!k) { if (!this.balik?.length) { this.balik = ['jiskry', 'zarovka', 'auto', 'jiskry', 'postava', 'postava', ...Object.keys(KLIPY).filter(x => x !== 'postava')].filter(x => HOTOVE.has(x)); for (let i = this.balik.length; i-- > 1;) { const n = Math.floor(Math.random() * (i + 1)); [this.balik[i], this.balik[n]] = [this.balik[n], this.balik[i]]; } } k = this.balik.pop(); if ((SEZONA[k] && !SEZONA[k].includes(this.okno.stav().o)) || (k === this.minula && this.balik.length)) return this.udalost(); }
+    this.minula = k;
     if (k !== 'jiskry' && k !== 'zarovka' && k !== 'auto') this.naScenku?.(k);
     if (this.fronta === k) this.fronta = null; // jednou ťuknuto, jednou zahráno
     const u = this.ud = { k, t0: this.t, x: .2 + Math.random() * .6, s: Math.random() }; const zv = () => this.hlasitost?.() ?? 0;
@@ -99,7 +115,7 @@ export class Zatisi {
   }
   uklid(u) { if (!u.kon) u.zvuk?.ticho(); if (u.video) { u.video.pause(); u.video.removeAttribute('src'); u.video.load(); URL.revokeObjectURL(u.url); } if (this.ud === u) this.ud = null; }
   start() { if (this.bezi) return; this.bezi = true; let posl = 0; const f = c => { if (!this.bezi) return; if (this.je && c - posl > 15) { posl = c; this.snimek(c / 1000); } requestAnimationFrame(f); }; requestAnimationFrame(f); }
-  stop() { this.bezi = false; if (this.ud?.video) this.uklid(this.ud); }
+  stop() { this.bezi = false; smycka(null, 0); if (this.ud?.video) this.uklid(this.ud); }
   snimek(t) {
     const dt = Math.min(.2, Math.max(0, t - (this.t ?? t))); this.t = t; this.hl ??= 1; this.lahev ??= 'vecer'; this.mezera ??= 0; this.dalsi ??= t + 40; if (this.dalsi - t > 400) this.dalsi = t + 60;
     if (this.fronta) { if (!this.ud && this.fronta === 'nalev' && this.hl > .05) this.hl -= dt / 2.5; else if (!this.ud) { this.udalost(this.fronta); this.fronta = null; this.dalsi = t + 70 + Math.random() * 80; } else if (this.ud.drzel) this.ud.drzel = Math.min(this.ud.drzel, t); else if (this.ud.video) this.ud.video.playbackRate = 2; }
@@ -123,8 +139,11 @@ export class Zatisi {
       if (ub > { jiskry: 4, zarovka: 2.6, auto: 7.5 }[ud.k] || ub < 0) this.ud = null;
     } else if (ud && ub > 40) this.uklid(ud);
     const K = ud?.hraje && kryt > 0 ? ud.klip : null, e = x => x * x * (3 - 2 * x);
-    g2.uniform4f(this.u('uKv'), ...(K ? [K.v[0], K.v[1], K.v[2], K.v[3]] : [0, 1, 0, 1])); g2.uniform3f(this.u('uKt'), K ? K.typ : 0, e(kryt), K?.stin || 1); g2.uniform3f(this.u('uL'), e(stri), this.mezera, this.lahev === 'vecer' ? 0 : 1);
+    g2.uniform4f(this.u('uKv'), ...(K ? [K.v[0], K.v[1], K.v[2], K.v[3]] : [0, 1, 0, 1])); g2.uniform3f(this.u('uKt'), K ? K.typ : 0, e(kryt), ud?.k === 'nalev' ? 2 : K?.stin || 1); g2.uniform3f(this.u('uL'), e(stri), this.mezera, this.lahev === 'vecer' ? 0 : 1);
     g2.uniform1f(this.u('uH'), this.hl); g2.uniform1fv(this.u('uA[0]'), A); g2.uniform3f(this.u('uJ'), J, ud?.x || 0, ud?.s || 0);
+    // okno: malé plátno se přepisuje do volného místa v textuře popředí
+    const ok = this.okno; if (ok.kresli(t)) { g2.activeTexture(g2.TEXTURE14); g2.bindTexture(g2.TEXTURE_2D, this.tex[14]); g2.texSubImage2D(g2.TEXTURE_2D, 0, 488, 1152, SIRKA, VYSKA, g2.RGB, g2.UNSIGNED_BYTE, ok.v); }
+    const ob = ok.s.o; g2.uniform3f(this.u('uO'), 1, Math.min(.5, ok.blesk * .35 + (ok.zar || 0) * .22), ob === 'vanoce' ? 1 : ob === 'silvestr' ? 2 : ob === 'halloween' ? 3 : 0); smycka(ok.ruch(), this.hlasitost?.() ?? 0);
     const g = this.g, zar = (1 + vzpl) * (.92 + .16 * sum(t * .9, 1) + .10 * sum(t * 2.6, 9)), z = s => .30 + .42 * sum(t * .55, s * 13) + .10 * sum(t * 1.9, s * 31);
     g.uniform1fv(this.uV, [mrk * (1 + .025 * Math.sin(t * .8) * Math.sin(t * 1.9)), 1, z(1) * zar, z(2) * zar, z(3) * zar]); g.uniform2f(this.uR, this.c.width, this.c.height); g.uniform1f(this.uT, t % 7200); g.drawArrays(g.TRIANGLES, 0, 3);
   }

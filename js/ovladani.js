@@ -1,8 +1,9 @@
 import D from '../data/whisky.js';
 import { nacti, naDenik, zapis, smaz, prumer, cislo, den } from './denik.js';
 import MISTA from './mista.js';
-import { tahak, dalsiTahak } from './tahak.js';
+import { tahak, dalsiTahak, maTahak } from './tahak.js';
 import { vecer, souhrn } from './souhrn.js';
+import { OBDOBI, POCASI } from './okno.js';
 import { SCENKY as VSECHNY, HOTOVE } from './scenky.js';
 import { VERZE, get, set, naStav, naTv, naSit, pripoj, KROKY, degustace, ochutnavka, dalsi, zpet, cas, ytId } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
@@ -51,7 +52,7 @@ function ted(s) {
   T.innerHTML = `<div class="co">${f ? `${esc(f.name)}, ${s.pos + 1}. z ${f.steps.length}` : 'Degustace'}</div><h2>${esc(w.name)}</h2><p class="n"><b>${KROKY[s.step]}:</b> ${esc(texty[s.step])}</p>
   <div class="rada">${KROKY.map((k, i) => `<button data-k="${i}" aria-pressed="${i === s.step && s.mode === 'dram'}">${k}</button>`).join('')}</div>
   <div class="rada hlavni"><button data-a="zpet" ${s.mode === 'dram' && !s.step && !f ? 'disabled' : ''}>Zpět</button><button class="hl" data-a="dalsi" ${konec && !pristi && s.mode === 'dram' ? 'disabled' : ''}>${konec && pristi ? 'Další lahev: ' + esc(pristi.name) : 'Další'}</button></div>
-  <div class="rada"><button class="tah" data-a="tahak">Tahák</button><button data-a="zapsat">Zapsat do deníku</button><button data-a="nalit">Nalít znovu</button>${MISTA[w.id] ? '<button data-a="let">Mapa</button>' : ''}<button data-a="jazz">Zpět k jazzu</button><button data-a="konec">Ukončit večer</button></div>
+  <div class="rada"><button class="tah" data-a="tahak">Tahák</button>${maTahak(w.id) ? '<button data-a="rec">Historka nahlas</button><button data-a="ticho">Ztišit hostitele</button>' : ''}<button data-a="zapsat">Zapsat do deníku</button><button data-a="nalit">Nalít znovu</button>${MISTA[w.id] ? '<button data-a="let">Mapa</button>' : ''}<button data-a="jazz">Zpět k jazzu</button><button data-a="konec">Ukončit večer</button></div>
   <div class="vid">${w.video ? (s.mode === 'video' ? '<button class="hl" data-a="stop">Ukončit video</button>' : '<button class="hl" data-a="video">Pustit video</button>') + `<span>${w.video.exact ? 'Alkohol.cz' : 'Alkohol.cz, příbuzné'}: ${esc(w.video.title)}, ${cas(w.video.sec)}</span>` : '<span>Alkohol.cz k téhle whisky ani palírně video nemá.</span>'}</div>`;
 }
 function tedKonec(s, T) {
@@ -63,7 +64,7 @@ function tedKonec(s, T) {
 $('#ted').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) return set({ mode: 'dram', step: +b.dataset.k });
   if (b.dataset.zap) return zapis(W[b.dataset.zap]); if (b.dataset.pryc) return set({ vypito: vecer(get()).filter(x => x.id !== b.dataset.pryc) });
-  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }), let: () => set({ mode: 'dram', step: 0, let: Date.now() }), zapsat: () => zapis(W[get().id]), tahak: () => tahak(W[get().id], true), konec: () => { set({ mode: 'konec' }); nacti(); }, novy: () => set({ mode: 'jazz', vypito: [], flight: null, id: null, step: 0, pos: 0 }) })[b.dataset.a]?.();
+  ({ dalsi: () => dalsi(D.flights), zpet: () => zpet(D.flights), jazz: () => set({ mode: 'jazz' }), zpetkw: () => set({ mode: 'dram' }), video: () => set({ mode: 'video' }), stop: () => set({ mode: 'dram' }), nalit: () => set({ mode: 'dram', pour: Date.now() }), let: () => set({ mode: 'dram', step: 0, let: Date.now() }), zapsat: () => zapis(W[get().id]), tahak: () => tahak(W[get().id], true), rec: () => set({ rec: `${get().id}:${Date.now()}` }), ticho: () => set({ rec: `stop:${Date.now()}` }), konec: () => { set({ mode: 'konec' }); nacti(); }, novy: () => set({ mode: 'jazz', vypito: [], flight: null, id: null, step: 0, pos: 0 }) })[b.dataset.a]?.();
 };
 
 /* Deník */
@@ -85,9 +86,12 @@ $('#hudba').insertAdjacentHTML('beforeend', D.music.map((m, i) => `<label class=
 const vlastni = () => { if (!ytId($('#own').value)) { hlaska('Tohle nevypadá jako odkaz na YouTube.'); obnov(get()); return; } set({ own: $('#own').value.trim(), music: 'own', play: true }); };
 $('#hudba').onchange = e => { if (e.target.name !== 'm') return; e.target.value === 'own' ? vlastni() : set({ music: +e.target.value, play: true }); };
 $('#own-ok').onclick = e => { e.preventDefault(); vlastni(); };
-for (const k of ['vol', 'fire', 'zvuk']) $('#' + k).oninput = e => set({ [k]: +e.target.value });
+for (const k of ['vol', 'fire', 'zvuk', 'hlas']) $('#' + k).oninput = e => set({ [k]: +e.target.value });
 $('#play').onclick = () => set({ play: !get().play });
 document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => set({ bg: b.dataset.bg }));
+for (const [k, l] of [['obd', OBDOBI], ['poc', POCASI]]) { $('#' + k).innerHTML = l.map(([h, t]) => `<option value="${h}">${t}</option>`).join(''); $('#' + k).onchange = e => set({ [k]: e.target.value, mode: 'jazz', bg: 'zatisi' }); }
+$('#odp').onclick = () => { set({ odp: Date.now() + 15000, mode: 'jazz', bg: 'zatisi' }); hlaska('Na televizi za chvíli začne odpočet od patnácti.'); };
+$('#vypravi').onclick = () => set({ vypravi: !get().vypravi });
 /* Scénky u krbu */
 const SCENKY = VSECHNY.map(([n, l]) => [n, l.filter(x => HOTOVE.has(x[0]))]).filter(x => x[1].length);
 $('#scenky').insertAdjacentHTML('beforeend', SCENKY.map(([n, l]) => `<h3>${n}</h3><div class="filtry">${l.map(([k, t]) => `<button data-trik="${k}">${t}</button>`).join('')}</div>`).join('') + '<div class="rada"><button class="hl" data-trik="">Překvap mě</button></div>');
@@ -98,7 +102,8 @@ let trikT; $('#scenky').onclick = e => {
 };
 function obnov(s) {
   document.querySelectorAll('[name=m]').forEach(r => { r.checked = r.value === String(s.music); }); if (document.activeElement !== $('#own')) $('#own').value = $('#own').value || s.own;
-  for (const k of ['vol', 'fire', 'zvuk']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
+  for (const k of ['obd', 'poc']) $('#' + k).value = s[k]; $('#vypravi').setAttribute('aria-pressed', s.vypravi);
+  for (const k of ['vol', 'fire', 'zvuk', 'hlas']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
   $('#qr').textContent = s.qr ? 'Schovat QR kód' : 'QR kód na TV'; $('#mapa').setAttribute('aria-pressed', s.mapa); $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
 }
 let klic; naStav(s => { ted(s); dalsiTahak(W[s.id]); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();

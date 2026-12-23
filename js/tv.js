@@ -6,7 +6,9 @@ import { vecer, souhrn, sklonuj, ZEME } from './souhrn.js';
 import { cislo } from './denik.js';
 import qrcode from '../vendor/qrcode.mjs';
 import { spustBar, ohen } from './bar.js';
-import { povol } from './zvuky.js';
+import { povol, jeden } from './zvuky.js';
+import { kWhisky } from './scenky.js';
+import T from '../data/tahaky.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w]));
 const esc = s => s.replace(/ · /g, '\u00a0· ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let zahajeno = false, stage = null, minule = {}, hud = null, hudReady = false, vid = null, hlasit = 0;
@@ -32,9 +34,16 @@ async function hudba(s) {
 }
 let fade;
 function hlasitost(s) {
-  if (!hudReady) return; const p = hud.p, video = s.mode === 'video', cil = video || !s.play ? 0 : s.vol * (s.mode === 'jazz' ? 1 : .6);
+  if (!hudReady) return; const p = hud.p, video = s.mode === 'video', cil = video || !s.play ? 0 : s.vol * (s.mode === 'jazz' ? 1 : .6) * (mluvi ? .3 : 1);
   if (cil > 0 && p.getPlayerState?.() !== 1) p.playVideo();
   clearInterval(fade); fade = setInterval(() => { hlasit += Math.sign(cil - hlasit) * Math.min(2.5, Math.abs(cil - hlasit)); p.setVolume(Math.round(hlasit)); if (Math.abs(cil - hlasit) < .5) { clearInterval(fade); if (!cil) p.pauseVideo(); } }, 50);
+}
+// Hostitel: historka k lahvi nahlas. Hudba se pod hlasem ztlumí.
+let mluvi = null, mluvil = {};
+function ticho() { if (!mluvi) return; const a = mluvi; mluvi = null; const k = setInterval(() => { a.volume = Math.max(0, a.volume - .08); if (!a.volume) { clearInterval(k); a.pause(); } }, 40); hlasitost(get()); }
+function vypravej(id, za = 0) {
+  if (!zahajeno || !T[id]) return; ticho(); const a = mluvi = new Audio(`zatisi/hlas/${id}.m4a`); a.volume = get().hlas / 100; mluvil[id] = Date.now(); const konec = () => { if (mluvi === a) { mluvi = null; hlasitost(get()); } }; a.onended = konec; a.onerror = konec;
+  hlasitost(get()); setTimeout(() => { if (mluvi === a) a.play().catch(konec); }, za);
 }
 async function prehrajVideo(w) {
   await api; if (get().mode !== 'video' || get().id !== w.id) return; $('#video').innerHTML = '<div id="video-yt"></div>';
@@ -89,11 +98,28 @@ async function konecVecera(s) {
     <p class="zav">${sklonuj(radky.length, 'whisky', 'whisky', 'whisky')} · ${sklonuj(zeme, 'země', 'země', 'zemí')}${radky.length > 12 ? ` · a dalších ${radky.length - 12}` : ''}</p>`;
   if (!zahajeno || !v) return; try { if (!stage) { const { Jeviste } = await import('./foto.js'); stage = stage || new Jeviste($('#foto'), $('#lahev')); } if (get().mode !== 'konec') return; await stage.ukaz(v, 1.3); stage.start(); } catch (e) { console.error(e); }
 }
+/* Odpočet do půlnoci: na Silvestra sám od 23.50, z ovladače zkouška na 15 vteřin */
+let odpKonec = 0, odpT, odpPosl = -1; const novyRok = d => +new Date(d.getFullYear() + 1, 0, 1);
+function odpocet() {
+  clearTimeout(odpT); const s = get(), d = new Date(), E = $('#odpocet'), sil = d.getMonth() === 11 && d.getDate() === 31, cil = s.odp && Date.now() - s.odp < 20000 ? s.odp : sil ? novyRok(d) : 0; odpT = setTimeout(odpocet, 200); if (!zahajeno) return;
+  if (cil && cil - d > 0 && cil - d < 600e3) { odpKonec = cil; const z = Math.ceil((cil - d) / 1000); if (z !== odpPosl) { odpPosl = z; E.innerHTML = `<b>${z > 59 ? cas(z) : z}</b>`; E.className = z <= 10 ? 'je velke' : 'je'; if (z <= 10) jeden('tik', 0, .9, s.zvuk); if (z === 12 && s.mode !== 'jazz') set({ mode: 'jazz', bg: 'zatisi' }); if (z === 12 && s.bg !== 'zatisi') set({ bg: 'zatisi' }); } return; }
+  if (odpKonec && d - odpKonec >= 0 && d - odpKonec < 5000) { const rok = new Date(odpKonec + 60e3).getMonth() === 0 && new Date(odpKonec + 60e3).getDate() === 1 ? new Date(odpKonec + 60e3).getFullYear() : new Date().getFullYear() + 1; odpKonec = 0; odpPosl = -1; E.innerHTML = `<i>Šťastný nový rok</i><b>${rok}</b>`; E.className = 'je rok'; jeden('pulnoc', 0, 1, s.zvuk); if (zat?.okno) { zat.okno.slavi = (zat.t || 0) + (sil || d.getMonth() === 0 ? 900 : 45); zat.okno.dalsiR = 0; zat.okno.vynuceno = Date.now() + 60e3; } setTimeout(() => { E.className = ''; }, 14000); }
+}
+odpocet();
 /* Zátiší podle domácího baru: běží, jen když je vidět */
-let trik = null, zat = null, zatT, zatNe = false;
+let bylo = new Set(), trik = null, zat = null, zatT, zatNe = false;
 async function pozadi(je) {
   clearTimeout(zatT); const c = $('#zatisi'); c.dataset.je = je ? 1 : ''; if (!je) { c.style.opacity = 0; zatT = setTimeout(() => zat?.stop(), 1700); return; }
-  try { if (!zat && !zatNe) { const { Zatisi } = await import('./zatisi.js'); zat ??= new Zatisi(c); zat.hlasitost = () => get().zvuk; zat.naScenku = () => { $('#perla').classList.remove('je'); }; } if (!zat) throw 0; await zat.pripraveno; if (c.dataset.je) { zat.start(); c.style.opacity = 1; if (trik) { zat.spust(trik); trik = null; } } } catch (e) { zatNe = true; if (e) console.error(e); $('#bar').style.opacity = 1; }
+  try { if (!zat && !zatNe) { const { Zatisi } = await import('./zatisi.js'); zat ??= new Zatisi(c); zat.hlasitost = () => get().zvuk; zat.naScenku = () => { $('#perla').classList.remove('je'); }; } if (!zat) throw 0; await zat.pripraveno; volby(get()); if (c.dataset.je) { zat.start(); c.style.opacity = 1; if (trik) { zat.spust(trik); trik = null; } } } catch (e) { zatNe = true; if (e) console.error(e); $('#bar').style.opacity = 1; }
+}
+const volby = s => { if (zat?.okno) zat.okno.volba = { obd: s.odp && Date.now() - s.odp < 60e3 ? 'silvestr' : s.obd, poc: s.poc }; };
+setInterval(() => volby(get()), 5000);
+// po návratu ke krbu přijde scénka podle poslední whisky, po konci večera anděl vítězi; každá jednou za večer
+function podleWhisky(s, odkudM) {
+  if (!vecer(s).length) bylo.clear(); let k = null, w = null;
+  if (odkudM === 'konec') { w = souhrn(s, zapisy).viteze[0]?.w; if (w) k = [...kWhisky(w), 'andilek'].find(x => !bylo.has(x)); if (w && !bylo.has('andilek')) k = 'andilek'; }
+  else if (odkudM === 'dram' || odkudM === 'video') { w = W[minule.id]; if (w && vecer(s).some(x => x.id === w.id)) k = kWhisky(w).find(x => !bylo.has(x)); }
+  if (k) { bylo.add(k); setTimeout(() => { if (get().mode === 'jazz' && get().bg === 'zatisi' && !zat?.ud) zat?.spust(k); }, 9000); }
 }
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
@@ -101,7 +127,12 @@ async function vykresli(s) {
   $('#hudba').style.opacity = s.bg === 'video' && !['dram', 'konec', 'uvod'].includes(m) ? 1 : 0; $('#bar').style.opacity = s.bg !== 'scena' && zahajeno ? 0 : 1;
   // scénka vyvolaná z ovladače (klíč:čas); staré povely po novém připojení se neberou
   if (zahajeno && minule.trik !== undefined && s.trik && s.trik !== minule.trik) { const [k, t] = s.trik.split(':'); if (Math.abs(Date.now() - t) < 180e3) trik = k; }
-  pozadi(zahajeno && s.bg === 'zatisi' && m === 'jazz');
+  pozadi(zahajeno && s.bg === 'zatisi' && m === 'jazz'); volby(s);
+  if (zahajeno && m === 'jazz' && minule.m && minule.m !== 'jazz') podleWhisky(s, minule.m);
+  // hostitel: povel z ovladače, nebo sám při Historii
+  if (zahajeno && minule.rec !== undefined && s.rec && s.rec !== minule.rec) { const i = s.rec.lastIndexOf(':'), id = s.rec.slice(0, i); if (Math.abs(Date.now() - s.rec.slice(i + 1)) < 60e3) id === 'stop' ? ticho() : vypravej(id); }
+  else if (zahajeno && minule.m && s.vypravi && m === 'dram' && s.step === 5 && minule.step !== 5 && !(Date.now() - mluvil[s.id] < 3 * 3600e3)) vypravej(s.id, 900);
+  if (mluvi) { mluvi.volume = s.hlas / 100; if (m === 'video' || (m !== 'dram' && minule.m === 'dram') || (minule.m === 'dram' && minule.id !== s.id)) ticho(); }
   if (w && (m === 'dram' || m === 'video')) {
     if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || minule.m === 'konec' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
     if (minule.id !== s.id || minule.step !== s.step || minule.flight !== s.flight || minule.pos !== s.pos) panel(s, w, f);

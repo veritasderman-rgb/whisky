@@ -13,6 +13,14 @@ export const ZVUKY = {
 };
 let kon = null, ven = null; const ulozene = {};
 export function povol() { try { if (!kon) { kon = new AudioContext(); ven = kon.createDynamicsCompressor(); ven.threshold.value = -10; ven.ratio.value = 12; ven.attack.value = .002; ven.connect(kon.destination); } kon.resume(); } catch {} }
+// jednorázový zvuk mimo scénky (hrom, ohňostroj) a tichý ruch za oknem ve smyčce
+export function jeden(n, za = 0, h = 1, hlas = 60) { const v = hlas / 100; if (!kon || v <= 0) return; nacti(n).then(b => { if (!b || kon.state !== 'running') return; const s = kon.createBufferSource(), g = kon.createGain(); s.buffer = b; g.gain.value = h * v * v * 3.2; s.connect(g).connect(ven); s.start(kon.currentTime + za); }); }
+let ruch = null;
+export function smycka(co, hlas) {
+  if (!kon) return; const n = co?.[0] || null, h = co ? co[1] * (hlas / 100) ** 2 * 2.4 : 0;
+  if (ruch?.n !== n) { if (ruch) { const x = ruch; x.g?.gain.setTargetAtTime(0, kon.currentTime, .8); setTimeout(() => { try { x.s?.stop(); } catch {} }, 4000); } ruch = n ? { n } : null; if (n) { const x = ruch; nacti(n).then(b => { if (!b || ruch !== x) return; x.s = kon.createBufferSource(); x.g = kon.createGain(); x.s.buffer = b; x.s.loop = true; x.g.gain.value = 0; x.s.connect(x.g).connect(ven); x.s.start(); x.h = -1; }); } }
+  if (ruch?.g && ruch.h !== h) { ruch.h = h; ruch.g.gain.setTargetAtTime(h, kon.currentTime, 1.2); }
+}
 async function nacti(n) { return ulozene[n] ??= fetch(`zatisi/zvuky/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => kon.decodeAudioData(b)).catch(() => null); }
 export const priprav = k => { if (kon) for (const [, n] of ZVUKY[k] || []) nacti(n); };
 // Ozvučení jedné scénky: krok(čas) volá scéna při každém snímku, ticho() zvuk plynule ukončí

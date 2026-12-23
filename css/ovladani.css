@@ -38,3 +38,4 @@ fieldset{border:0;margin:0 0 20px;padding:0}legend{font:600 24px/1.1 'Cormorant 
 a.tlac{display:inline-block;padding:.42em .85em;border:1px solid var(--hrana);border-radius:3px;color:var(--papir);text-decoration:none;transition:background .15s,border-color .15s}a.tlac:hover{border-color:var(--med)}a.tlac.hl{background:var(--med);border-color:var(--med);color:#1a0f09;font-weight:600}a.tlac.hl:hover{background:#e7a76f}
 @media(pointer:coarse){a#otevri{display:none}}
 #scenky p{margin:0 0 4px;color:var(--dym);font-size:16.5px}#scenky h3{margin:12px 0 0;font:600 19px/1.1 'Cormorant Garamond',serif;color:var(--med)}#scenky .filtry{margin:7px 0 0}
+select{background:var(--pozadi,#20160f);border:1px solid var(--hrana);border-radius:3px;padding:.4em .6em;min-height:40px}#okno .volba{align-items:center;cursor:default}#okno .volba span{width:7em}select option{color:#1a0f09;background:#f3e6cf}

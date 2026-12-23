@@ -10,3 +10,17 @@ export const SCENKY = [
 ];
 // Které scénky už mají vykreslené video v zatisi/klipy; ostatní se neukazují ani samy nehrají
 export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok']);
+
+// Scénky, které samy přijdou jen v daném období (z ovladače kdykoli)
+export const SEZONA = { darek: ['vanoce'] };
+// Která scénka patří ke které whisky: po návratu ke krbu přijde první z nich, která ten večer ještě nebyla
+const K_LAHVI = {
+  'ardbeg-an-oa': ['raketa', 'planeta'], 'ardbeg-wee-beastie-5': ['drak'], 'lagavulin-16': ['jiskry', 'krouzky'], 'caol-ila-moch': ['bludicky'], 'highland-park-12': ['orel', 'runy'], 'kilkerran-12': ['pani', 'dudak'], 'the-macallan-12-double-cask': ['prsten', 'andilek'],
+  'monkey-shoulder-original': ['kostka'], 'monkey-shoulder-smokey-monkey': ['kostka', 'krouzky'], 'glengoyne': ['mec', 'havran'], 'dewars-21-double-double': ['auto', 'robot'], 'tullamore-d-e-w': ['drak', 'talir'], 'the-english-sherry-cask': ['letajici', 'mec'], 'the-english-smokey': ['letajici', 'krouzky'],
+  'bivrost-yggdrasil-2026': ['runy', 'pruvod'], 'bivrost-seidr-2026': ['lektvar', 'runy'], 'kavalan-king-car-conductor': ['andilek', 'teleport'], 'mh-christmas-treat': ['darek'], 'svachs-old-well-honeywine': ['vodnik', 'bludicky'], 'trebitsch-rum-finish': ['pani', 'havran'], 'stouted-czech-single-malt': ['netopyr', 'vodnik'],
+};
+export function kWhisky(w) {
+  const r = w.region || '', z = [...(K_LAHVI[w.id] || [])];
+  if (/Islay/.test(r)) z.push('krouzky', 'drak'); if (/Skye|Highlands|Orkneje/.test(r)) z.push('lochneska', 'dudak'); if (/Speyside|blend/.test(r)) z.push('andilek', 'dudak'); if (/Irsko/.test(r)) z.push('lektvar', 'havran'); if (/Česko/.test(r)) z.push('vodnik', 'bludicky', 'pani'); if (/Norsko/.test(r)) z.push('runy', 'orel'); if (/Japonsko|Tchaj/.test(r)) z.push('robot', 'planeta');
+  if (w.smoke > 1) z.push('krouzky'); return [...new Set(z.filter(k => HOTOVE.has(k)))];
+}

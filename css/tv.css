@@ -64,3 +64,6 @@ body.konec #tma,body.konec .lahev{opacity:1}
 #konec .zav{margin:2.6vh 0 0;font-size:calc(var(--u)*1.6);color:var(--dym);font-variant-numeric:lining-nums}
 #start .siroke{color:var(--med)}
 #zatisi{width:100%;height:100%;opacity:0;transition:opacity 1.6s}
+
+#odpocet{position:fixed;left:0;right:0;top:7vh;text-align:center;z-index:30;opacity:0;transition:opacity .8s;pointer-events:none;color:#F6E3BE;text-shadow:0 0 3vw rgba(0,0,0,.9),0 0 .8vw rgba(0,0,0,.8);font-family:'Cormorant Garamond','EB Garamond',serif;font-variant-numeric:lining-nums tabular-nums}
+#odpocet.je{opacity:1}#odpocet b{display:block;font-size:6vw;font-weight:500;line-height:1}#odpocet.velke b{font-size:20vw}#odpocet.rok b{font-size:15vw}#odpocet i{display:block;font-size:4.4vw;font-style:italic}
