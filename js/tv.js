@@ -88,11 +88,17 @@ async function konecVecera(s) {
     <p class="zav">${sklonuj(radky.length, 'whisky', 'whisky', 'whisky')} · ${sklonuj(zeme, 'země', 'země', 'zemí')}${radky.length > 12 ? ` · a dalších ${radky.length - 12}` : ''}</p>`;
   if (!zahajeno || !v) return; try { if (!stage) { const { Jeviste } = await import('./foto.js'); stage = stage || new Jeviste($('#foto'), $('#lahev')); } if (get().mode !== 'konec') return; await stage.ukaz(v, 1.3); stage.start(); } catch (e) { console.error(e); }
 }
+/* Zátiší podle domácího baru: běží, jen když je vidět */
+let zat = null, zatT, zatNe = false;
+async function pozadi(je) {
+  clearTimeout(zatT); const c = $('#zatisi'); c.dataset.je = je ? 1 : ''; if (!je) { c.style.opacity = 0; zatT = setTimeout(() => zat?.stop(), 1700); return; }
+  try { if (!zat && !zatNe) { const { Zatisi } = await import('./zatisi.js'); zat ??= new Zatisi(c); } if (!zat) throw 0; await zat.pripraveno; if (c.dataset.je) { zat.start(); c.style.opacity = 1; } } catch (e) { zatNe = true; if (e) console.error(e); $('#bar').style.opacity = 1; }
+}
 async function vykresli(s) {
   const w = W[s.id], f = D.flights.find(x => x.id === s.flight), m = w || s.mode === 'jazz' || s.mode === 'konec' ? s.mode : 'jazz';
   document.body.className = (letim ? 'mapa ' : '') + (m === 'jazz' ? '' : m === 'video' ? 'dram video' : m) + (document.body.classList.contains('mys') ? ' mys' : '') + (document.body.classList.contains('sqr') ? ' sqr' : '') + (m === 'dram' && document.body.classList.contains('klid') ? ' klid' : '');
   $('#hudba').style.opacity = s.bg === 'video' && !['dram', 'konec', 'uvod'].includes(m) ? 1 : 0; $('#bar').style.opacity = s.bg !== 'scena' && zahajeno ? 0 : 1;
-  const zat = $('#zatisi'), zatJe = zahajeno && s.bg === 'zatisi' && m === 'jazz'; zat.style.opacity = zatJe ? 1 : 0; if (zatJe) zat.play().catch(() => {}); else if (!zat.paused) setTimeout(() => { if (zat.style.opacity === '0') zat.pause(); }, 1700);
+  pozadi(zahajeno && s.bg === 'zatisi' && m === 'jazz');
   if (w && (m === 'dram' || m === 'video')) {
     if (minule.id !== s.id || minule.m === 'jazz' || minule.m === 'uvod' || minule.m === 'konec' || !minule.m) { $('.kraj').textContent = w.region; const h = $('.stred h1'); h.textContent = w.name; h.classList.toggle('dl', w.name.length > 22); $('.puvod').textContent = w.origin; }
     if (minule.id !== s.id || minule.step !== s.step || minule.flight !== s.flight || minule.pos !== s.pos) panel(s, w, f);
@@ -119,9 +125,9 @@ let poradi = [];
 function perla() {
   const s = get(), P = $('#perla'); if (!zahajeno || s.mode !== 'jazz') return P.classList.remove('je');
   if (!poradi.length) poradi = [...D.whisky].sort(() => Math.random() - .5);
-  const w = poradi.pop(); P.querySelector('b').textContent = w.name; P.querySelector('p').textContent = w.trivia; P.classList.add('je'); setTimeout(() => P.classList.remove('je'), 16000);
+  const w = poradi.pop(); P.querySelector('b').textContent = w.name; P.querySelector('p').textContent = w.trivia; P.classList.add('je'); setTimeout(() => P.classList.remove('je'), 40000);
 }
-setInterval(perla, 60000); naStav(s => { if (s.mode !== 'jazz') $('#perla').classList.remove('je'); });
+setInterval(perla, 75000); naStav(s => { if (s.mode !== 'jazz') $('#perla').classList.remove('je'); });
 
 /* Spojení s ovládáním */
 const hraje = () => !!hudReady && hud.p.getPlayerState?.() === 1;
