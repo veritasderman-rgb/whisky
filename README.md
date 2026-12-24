@@ -7,6 +7,7 @@ Portál k domácí sbírce whisky. Běží na Vercelu bez sestavování, data dr
 | `index.html` | ovládání na počítači: sbírka, ochutnávky, hudba, hlasitost |
 | `tv.html` | scéna pro televizi (Chromecast přes „Odeslat kartu“, nebo HDMI) |
 | `katalog.html` | katalog karet pro iPad, po přidání na plochu funguje i offline |
+| `hoste.html` | lístek pro hosty na iPad: lahve, výběr podle chuti, přání hostů se ukáže v ovládání (pole `prani` ve stavu) |
 
 ## Nastavení na Vercelu
 
@@ -23,6 +24,7 @@ Dokud `HESLO` chybí, portál nikoho nepustí dál.
 - QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
 - Deník funguje i bez signálu, zápis se odešle po připojení.
 - `data/tahaky.js`: tahák pro hostitele ke každé whisky (první věta, historka, chuť, závěr). Otevírá se tlačítkem Tahák v ovládání a v katalogu, na televizi se neukazuje. Nová whisky funguje i bez něj.
+- `data/pribehy.js`: příběhy pro lístek hostů, skládá je `node nastroje/pribehy.mjs` z taháku a karet. Po změně taháku ho spusť znovu a zvyš verzi v `sw.js`.
 - `zatisi/`: zátiší podle domácího baru jako pozadí k jazzu (tlačítko Zátiší u krbu). Světla z Blenderu (`nastroje/lahve/zatisi.py`) skládá a plameny počítá `js/zatisi.js`, žádná smyčka se neopakuje. Zhruba jednou za dvě minuty se něco stane: jiskry, blikající žárovka, auto za oknem, nebo scénka z videa. Scénky (`zatisi/klipy/*.mp4`) kreslí `nastroje/lahve/scenky.py` v Blenderu (spouští `spust.py`), `videa.py` z nich skládá videa (vlevo barva, vpravo průhlednost; u nalévání, sklenky a knihy vlevo světla, vpravo oheň). Nové scénky s hotovými modely kreslí `nastroje/lahve/scenky2.py` a `sceny2.py` (také Blender), kouř počítá vlastní řešič v C (`nastroje/kour`) a výsledný klip skládá `sklad.py`. Whisky ve sklence ubývá asi 7 minut a pak se dolije. Po návštěvě hosta je na stole jiná lahev (`zatisi/lahve`). Klávesa E na televizi scénku vyvolá hned.
 - `js/okno.js`: okno v zátiší. Výška slunce se počítá, počasí v Mariánských Lázních dává [Open-Meteo](https://open-meteo.com) (CC BY 4.0, bez klíče, jednou za 15 minut), výzdoba jde podle data včetně Velikonoc. Na Silvestra od 23.50 běží odpočet.
 - `zatisi/hlas/<id>.m4a`: historky hostitele k lahvím, namluvené přes ElevenLabs podle `data/tahaky.js`. Pustí se samy u kroku Historie (jednou za večer), nebo z ovladače.

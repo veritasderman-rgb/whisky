@@ -1,5 +1,6 @@
 // Lístek pro hosty na iPad: co stojí na polici, výběr podle chuti a „tuhle chci ochutnat“, které se ukáže v ovládání.
 import D from '../data/whisky.js';
+import P from '../data/pribehy.js';
 import { get, set, naStav, naSit, pripoj } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w])), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const prof = r => w => r.test(w.profile.toLowerCase());
@@ -32,27 +33,34 @@ function oznac() {
 /* podobné: stejná míra kouře a společná slova v profilu a chuti */
 const slova = w => new Set((w.profile + ' ' + w.nose + ' ' + w.palate).toLowerCase().split(/[^a-zá-ž]+/).filter(x => x.length > 4).map(x => x.slice(0, 5)));
 const podobne = w => { const a = slova(w); return D.whisky.filter(x => x !== w).map(x => [x, [...slova(x)].filter(s => a.has(s)).length - 2.2 * Math.abs(x.smoke - w.smoke)]).sort((p, q) => q[1] - p[1]).slice(0, 3).map(x => x[0]); };
+/* příběh nahlas: stejná nahrávka, kterou vypráví hostitel na televizi */
+let hlas = null; function ticho() { if (hlas) { hlas.pause(); hlas = null; } const b = $('#l-hlas'); if (b) { b.textContent = 'Poslechnout příběh'; b.setAttribute('aria-pressed', false); } }
+function nahlas(id) {
+  if (hlas) return ticho(); const a = hlas = new Audio(`zatisi/hlas/${id}.m4a`), b = $('#l-hlas'); b.textContent = 'Zastavit'; b.setAttribute('aria-pressed', true);
+  a.onended = () => hlas === a && ticho(); a.play().catch(() => { if (hlas === a) { ticho(); $('#l-hlas').textContent = 'Nahrávka teď nejde pustit'; } });
+}
 function ukaz(id) {
-  const w = W[id]; if (!w) return;
+  const w = W[id]; if (!w) return; ticho(); const [uvod, pribeh, historie, zajimavost] = P[id] || ['', w.trivia, w.history, ''], odst = (n, x) => x ? `<h3>${n}</h3><p class="d">${esc(x)}</p>` : '';
   $('#l-obsah').innerHTML = `<img src="nahledy/v-${id}.webp" alt=""><div class="t"><div class="kde">${esc(w.region)}, ${esc(w.abv)}</div><h2 id="l-nazev" tabindex="-1" autofocus>${esc(w.name)}</h2><div class="prof">${esc(w.profile)}</div>
 <div class="kour">${[1, 2, 3].map(i => `<i class="${i <= w.smoke ? 'je' : ''}"></i>`).join('')}<span>${KOUR[w.smoke]}</span></div>
 <div class="ak"><button class="hl" id="l-chci" data-id="${id}"></button><button data-zavri>Zpět na polici</button></div>
-<dl><dt>Vůně</dt><dd>${esc(w.nose)}</dd><dt>Chuť</dt><dd>${esc(w.palate)}</dd><dt>Dozvuk</dt><dd>${esc(w.finish)}</dd></dl><p class="d">${esc(w.why)}</p><p class="d">${esc(w.trivia)}</p>
+<dl><dt>Vůně</dt><dd>${esc(w.nose)}</dd><dt>Chuť</dt><dd>${esc(w.palate)}</dd><dt>Dozvuk</dt><dd>${esc(w.finish)}</dd></dl><div class="pr">${uvod ? `<p class="uvod">${esc(uvod)}</p>` : ''}<h3>Příběh</h3><p class="d">${esc(pribeh)}</p>${P[id] ? '<button id="l-hlas" aria-pressed="false">Poslechnout příběh</button>' : ''}${odst('Historie', historie)}${odst('Zajímavost', zajimavost)}${odst('Odkud ta chuť', w.why)}</div>
 <div class="pod"><h3>Chutná podobně</h3>${podobne(w).map(x => `<button data-jdi="${x.id}"><span>${esc(x.name)}</span><small>${esc(x.profile)}</small></button>`).join('')}</div></div>`;
   oznac(); const d = $('#lahev'); if (!d.open) d.showModal(); d.scrollTop = 0;
 }
 $('#police').onclick = e => { const b = e.target.closest('[data-id]'); if (b) ukaz(b.dataset.id); };
 $('#lahev').onclick = e => {
   const d = $('#lahev'); if (e.target === d || e.target.closest('[data-zavri]')) return d.close(); const j = e.target.closest('[data-jdi]'); if (j) return ukaz(j.dataset.jdi);
-  const b = e.target.closest('#l-chci'); if (!b) return; const p = prani(), je = p.some(x => x.id === b.dataset.id); set({ prani: je ? p.filter(x => x.id !== b.dataset.id) : [...p, { id: b.dataset.id, t: Date.now() }].slice(-12) });
+  if (e.target.closest('#l-hlas')) return nahlas($('#l-chci').dataset.id); const b = e.target.closest('#l-chci'); if (!b) return; const p = prani(), je = p.some(x => x.id === b.dataset.id); set({ prani: je ? p.filter(x => x.id !== b.dataset.id) : [...p, { id: b.dataset.id, t: Date.now() }].slice(-12) });
 };
+$('#lahev').addEventListener('close', ticho);
 $('#chute').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if ('nahoda' in b.dataset) { const v = vyber(); return ukaz(v[Math.random() * v.length | 0].id); }
   chut = chut === b.dataset.c ? null : b.dataset.c; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', q.dataset.c === chut)); police();
 };
 $('#p-zrus').onclick = () => set({ prani: [] });
 /* iPad koluje: po třech minutách klidu se vrátí na začátek, výběr zůstává */
-let klid; const znovu = () => { clearTimeout(klid); klid = setTimeout(() => { $('#lahev').close(); if (chut) { chut = null; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', false)); police(); } scrollTo(0, 0); }, 180e3); };
+let klid; const znovu = () => { clearTimeout(klid); klid = setTimeout(() => { if (hlas) return znovu(); $('#lahev').close(); if (chut) { chut = null; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', false)); police(); } scrollTo(0, 0); }, 180e3); };
 for (const u of ['pointerdown', 'keydown']) addEventListener(u, znovu); addEventListener('scroll', znovu, { passive: true }); znovu();
 let bezSite = false; naSit(o => { if (bezSite !== !o.ok) { bezSite = !o.ok; oznac(); } });
 police(); naStav(oznac); pripoj();
