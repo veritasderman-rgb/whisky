@@ -180,13 +180,21 @@ addEventListener('keydown', e => {
   else if (e.key === 'v' && w?.video) set({ mode: s.mode === 'video' ? 'dram' : 'video' }); else if (e.key === 'k') set({ mode: 'konec' }); else if (e.key === 'f') celaObr(); else if (e.key === 'e') zat?.udalost(); else if (e.key === 'q') set({ qr: !s.qr }); else if (e.key === 'm' && s.mode === 'dram') set({ step: 0, let: Date.now() }); else if (e.key === 'j' || e.key === 'Escape') set({ mode: 'jazz', flight: null });
 });
 /* QR kód pro telefon a iPad */
-let qrDo = 0;
-async function qr() {
-  try { const r = await fetch('/api/par', { method: 'POST' }); if (!r.ok) return; const { k } = await r.json(), q = qrcode(0, 'M'); q.addData(`${location.origin}/api/spojit?k=${k}`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; qrDo = Date.now() + 90000; ukazQr(get()); setTimeout(() => ukazQr(get()), 90500); setTimeout(qr, 11 * 3600e3); } catch {}
+// Kód se nikdy nenechá viset: po každém zapnutí (start scény, tlačítko, klávesa q) zmizí sám, a to
+// podle hodin televize, takže nezáleží na tom, jestli se zápis stavu na server povede.
+const QR_START = 45000, QR_RUCNE = 40000;
+let qrDo = 0, qrMinule = null, qrT;
+async function qr(poprve = true) {
+  setTimeout(() => qr(false), 11 * 3600e3); // kód platí 12 hodin; obnova ho jen vymění, neukazuje
+  try { const r = await fetch('/api/par', { method: 'POST' }); if (!r.ok) return; const { k } = await r.json(), q = qrcode(0, 'M'); q.addData(`${location.origin}/api/spojit?k=${k}`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; if (poprve && get().mode === 'jazz') qrDo = Date.now() + QR_START; ukazQr(get()); } catch {}
 }
-let qrT; const ukazQr = s => { const je = !!$('#qr').dataset.je && s.mode !== 'video' && s.mode !== 'konec' && (s.qr || (s.mode === 'jazz' && Date.now() < qrDo)), d = je && s.mode === 'dram'; $('#qr').classList.toggle('je', je); document.body.classList.toggle('sqr', d);
-  // při degustaci QR po 40 vteřinách samo zmizí
-  if (!d) { clearTimeout(qrT); qrT = null; } else qrT ??= setTimeout(() => { qrT = null; if (get().mode === 'dram') set({ qr: false }); }, 40000); };
+function ukazQr(s) {
+  // zapnutí se pozná jen jako změna za běhu; stará hodnota „zapnuto“ z minula se nebere a uklidí se
+  if (zahajeno) { if (s.qr && qrMinule === false) qrDo = Date.now() + QR_RUCNE; else if (!s.qr && qrMinule) qrDo = 0; else if (s.qr && qrMinule === null) setTimeout(() => { if (Date.now() >= qrDo && get().qr) set({ qr: false }); }, 3000); qrMinule = !!s.qr; }
+  const zbyva = qrDo - Date.now(), je = !!$('#qr').dataset.je && zbyva > 0 && s.mode !== 'video' && s.mode !== 'konec';
+  $('#qr').classList.toggle('je', je); document.body.classList.toggle('sqr', je && s.mode === 'dram');
+  clearTimeout(qrT); if (zbyva > 0) qrT = setTimeout(() => { ukazQr(get()); if (get().qr) set({ qr: false }); }, zbyva + 50);
+}
 naStav(ukazQr);
 let mt; addEventListener('mousemove', () => { if (document.body.classList.contains('klid')) probud(); document.body.classList.add('mys'); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('mys'), 2500); });
 spustBar($('#bar'));
