@@ -1,11 +1,11 @@
 import { kdo, json } from '../lib/auth.js'; import { sql } from '../lib/db.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, DEN = /^\d{4}-\d\d-\d\d$/;
 export async function GET(request) {
-  const role = await kdo(request); if (!role) return json({ chyba: 'neprihlaseno' }, 401); if (role !== 'pan') return json({ zapisy: null });
+  const role = await kdo(request); if (role !== 'pan') return json({ zapisy: null });
   return json({ zapisy: await sql`SELECT id, whisky, to_char(datum, 'YYYY-MM-DD') AS datum, znamka, s_kym, poznamka FROM denik ORDER BY datum DESC, vytvoreno DESC` });
 }
 export async function POST(request) {
-  const role = await kdo(request); if (!role) return json({ chyba: 'neprihlaseno' }, 401);
+  const role = await kdo(request);
   const t = await request.text(); if (t.length > 6000) return json({ chyba: 'moc' }, 413);
   let z; try { z = JSON.parse(t); } catch { return json({ chyba: 'json' }, 400); }
   const zn = z.znamka == null || z.znamka === '' ? null : Number(z.znamka);

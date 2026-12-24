@@ -14,14 +14,14 @@ Portál k domácí sbírce whisky. Běží na Vercelu bez sestavování, data dr
 | Proměnná | Hodnota |
 |---|---|
 | `DATABASE_URL` | připojení k databázi Neon, projekt `whisky` (tabulky jsou v `db/schema.sql`) |
-| `HESLO` | heslo do portálu, aspoň 10 znaků; jeho změna odhlásí všechna zařízení |
+| `HESLO` | heslo ke čtení deníku, aspoň 10 znaků; jeho změna odhlásí všechna zařízení |
 
-Dokud `HESLO` chybí, portál nikoho nepustí dál.
+Portál je veřejný, kdo zná adresu, může ovládat i televizi. Heslo chrání jen čtení, úpravy a mazání deníku.
 
 ## Jak to drží pohromadě
 
 - Okna na jednom počítači se domlouvají hned přes `BroadcastChannel`, telefon a iPad přes `/api/stav`. Scéna se ptá zhruba jednou za vteřinu, po delší pauze řidčeji.
-- QR kód na televizi pustí hosta na 24 hodin: ovládání, katalog a zápis do deníku. Deník číst, upravovat ani mazat nemůže.
+- QR kód na televizi otevře ovládání v telefonu.
 - Deník funguje i bez signálu, zápis se odešle po připojení.
 - `data/tahaky.js`: tahák pro hostitele ke každé whisky (první věta, historka, chuť, závěr). Otevírá se tlačítkem Tahák v ovládání a v katalogu, na televizi se neukazuje. Nová whisky funguje i bez něj.
 - `data/pribehy.js`: příběhy pro lístek hostů, skládá je `node nastroje/pribehy.mjs` z taháku a karet. Po změně taháku ho spusť znovu a zvyš verzi v `sw.js`.

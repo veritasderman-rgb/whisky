@@ -1,7 +1,6 @@
 // Lístek pro hosty na iPad: co stojí na polici, výběr podle chuti a „tuhle chci ochutnat“, které se ukáže v ovládání.
 import D from '../data/whisky.js';
 import P from '../data/pribehy.js';
-import { get, set, naStav, naSit, pripoj } from './stav.js';
 const $ = s => document.querySelector(s), W = Object.fromEntries(D.whisky.map(w => [w.id, w])), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const prof = r => w => r.test(w.profile.toLowerCase());
 const CHUTE = [
@@ -13,7 +12,18 @@ const CHUTE = [
   ['kour', 'S kouřem', w => w.smoke > 0], ['bez', 'Bez kouře', w => w.smoke === 0],
 ];
 const KOUR = ['bez kouře', 'lehce kouřová', 'kouřová', 'hodně kouřová'];
-let chut = null; const prani = () => (get().prani || []).filter(p => W[p.id] && Date.now() - p.t < 12 * 3600e3);
+let chut = null; 
+/* každý host ruší jen to, co vybral na tomhle zařízení. */
+let P0 = [], bezSite = false, plno = false, ceka = new Map(), posilam = false, moje; try { moje = new Set(JSON.parse(localStorage.getItem('hoste-moje')) || []); } catch { moje = new Set(); }
+const prani = () => { const m = new Set(P0.map(x => x.id)); ceka.forEach((c, id) => c ? m.add(id) : m.delete(id)); return [...m].filter(id => W[id] && moje.has(id)).map(id => ({ id })); };
+async function spoj(telo) { const o = await fetch('/api/prani', telo ? { method: 'POST', body: JSON.stringify(telo), headers: { 'content-type': 'application/json' } } : { cache: 'no-store' }); if (!o.ok && o.status !== 409) throw o.status; const d = await o.json(); P0 = d.prani; return o.ok; }
+async function posli() {
+  if (posilam) return; posilam = true;
+  try { while (ceka.size) { const [id, chci] = ceka.entries().next().value; plno = !await spoj({ id, chci }); if (plno) moje.delete(id); if (ceka.get(id) === chci) ceka.delete(id); } bezSite = false; } catch { bezSite = true; }
+  posilam = false; oznac();
+}
+function chci(id, ano) { ceka.set(id, ano); if (ano) moje.add(id); try { localStorage.setItem('hoste-moje', JSON.stringify([...moje])); } catch {} oznac(); posli(); }
+async function obnov() { if (document.hidden) return; if (ceka.size) return posli(); try { await spoj(); bezSite = false; moje.forEach(id => { if (!P0.some(x => x.id === id)) moje.delete(id); }); } catch { bezSite = true; } oznac(); }
 const lahvi = n => `${n} ${n === 1 ? 'lahev' : n > 1 && n < 5 ? 'lahve' : 'lahví'}`;
 
 $('#chute').innerHTML = CHUTE.map(([k, t]) => `<button data-c="${k}" aria-pressed="false">${t}</button>`).join('') + '<button data-nahoda>Vyberte za mě</button>';
@@ -26,8 +36,8 @@ function police() {
 }
 function oznac() {
   const p = prani(), s = new Set(p.map(x => x.id)); document.querySelectorAll('.l').forEach(b => { b.classList.toggle('chci', s.has(b.dataset.id)); b.setAttribute('aria-label', `${W[b.dataset.id].name}, ${W[b.dataset.id].profile}${s.has(b.dataset.id) ? ', vybráno' : ''}`); });
-  $('#prani').hidden = !p.length; document.body.classList.toggle('vyber', !!p.length);
-  $('#p-text').textContent = !p.length ? '' : `${bezSite ? 'Není spojení, řekněte hostiteli' : 'Hostitel už ví, že chcete ochutnat'}: ${p.map(x => W[x.id].name).join(', ')}.`;
+  $('#prani').hidden = !p.length && !plno; $('#p-zrus').hidden = !p.length; document.body.classList.toggle('vyber', !!p.length || plno);
+  $('#p-text').textContent = plno ? 'Hostitel už má přání dost. Zkuste to za chvíli.' : !p.length ? '' : `${bezSite ? 'Není spojení, řekněte hostiteli' : 'Hostitel už ví, že chcete ochutnat'}: ${p.map(x => W[x.id].name).join(', ')}.`;
   const b = $('#l-chci'); if (b) { const je = s.has(b.dataset.id); b.setAttribute('aria-pressed', je); b.textContent = je ? 'Vybráno, zrušit' : 'Tuhle chci ochutnat'; }
 }
 /* podobné: stejná míra kouře a společná slova v profilu a chuti */
@@ -51,17 +61,16 @@ function ukaz(id) {
 $('#police').onclick = e => { const b = e.target.closest('[data-id]'); if (b) ukaz(b.dataset.id); };
 $('#lahev').onclick = e => {
   const d = $('#lahev'); if (e.target === d || e.target.closest('[data-zavri]')) return d.close(); const j = e.target.closest('[data-jdi]'); if (j) return ukaz(j.dataset.jdi);
-  if (e.target.closest('#l-hlas')) return nahlas($('#l-chci').dataset.id); const b = e.target.closest('#l-chci'); if (!b) return; const p = prani(), je = p.some(x => x.id === b.dataset.id); set({ prani: je ? p.filter(x => x.id !== b.dataset.id) : [...p, { id: b.dataset.id, t: Date.now() }].slice(-12) });
+  if (e.target.closest('#l-hlas')) return nahlas($('#l-chci').dataset.id); const b = e.target.closest('#l-chci'); if (!b) return; chci(b.dataset.id, !prani().some(x => x.id === b.dataset.id));
 };
 $('#lahev').addEventListener('close', ticho);
 $('#chute').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if ('nahoda' in b.dataset) { const v = vyber(); return ukaz(v[Math.random() * v.length | 0].id); }
   chut = chut === b.dataset.c ? null : b.dataset.c; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', q.dataset.c === chut)); police();
 };
-$('#p-zrus').onclick = () => set({ prani: [] });
+$('#p-zrus').onclick = () => prani().forEach(x => chci(x.id, false));
 /* iPad koluje: po třech minutách klidu se vrátí na začátek, výběr zůstává */
 let klid; const znovu = () => { clearTimeout(klid); klid = setTimeout(() => { if (hlas) return znovu(); $('#lahev').close(); if (chut) { chut = null; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', false)); police(); } scrollTo(0, 0); }, 180e3); };
 for (const u of ['pointerdown', 'keydown']) addEventListener(u, znovu); addEventListener('scroll', znovu, { passive: true }); znovu();
-let bezSite = false; naSit(o => { if (bezSite !== !o.ok) { bezSite = !o.ok; oznac(); } });
-police(); naStav(oznac); pripoj();
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+police(); obnov(); setInterval(obnov, 5000); addEventListener('visibilitychange', obnov);
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw-hoste.js', { scope: './hoste' }).catch(() => {});

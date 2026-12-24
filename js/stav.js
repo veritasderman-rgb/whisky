@@ -4,7 +4,7 @@ const KEY = 'whisky-stav';
 const ch = new BroadcastChannel('whisky');
 export const KROKY = ['Představení', 'Vůně', 'Chuť', 'Dozvuk', 'Odkud ta chuť', 'Historie', 'Perlička'];
 // Zvyš při každé změně scény: ovládání pak pozná, že na televizi běží stará verze.
-export const VERZE = 41;
+export const VERZE = 42;
 const VYCHOZI = { mode: 'jazz', id: null, step: 0, flight: null, pos: 0, pour: 0, let: 0, music: 0, own: '', play: true, vol: 55, fire: 25, zvuk: 60, hlas: 80, vypravi: true, rec: '', obd: 'auto', poc: 'auto', odp: 0, bg: 'video', mapa: true, qr: false, trik: '', vypito: [], prani: [] };
 
 let stav = { ...VYCHOZI };
@@ -32,7 +32,7 @@ let ceka = {}, casovac, leti = false, verze = 0, cizi = 0, posledniZmena = Date.
 const sit = (o) => sitPosluchaci.forEach(f => f(o));
 async function volej(telo) {
   const r = await fetch('/api/stav', telo ? { method: 'POST', body: JSON.stringify(telo), headers: { 'content-type': 'application/json' } } : { cache: 'no-store' });
-  if (r.status === 401) { location.href = '/prihlaseni.html'; throw 0; } if (!r.ok) throw r.status; return r.json();
+  if (!r.ok) throw r.status; return r.json();
 }
 function zpracuj(o) {
   chyby = 0; if (o.v > verze) { const prvni = !verze; verze = o.v; if (!prvni || Object.keys(o.stav).length) { posledniZmena = Date.now(); if (!Object.keys(ceka).length) prijmi({ ...VYCHOZI, ...o.stav }); } }

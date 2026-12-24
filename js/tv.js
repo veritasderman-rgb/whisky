@@ -184,9 +184,8 @@ addEventListener('keydown', e => {
 // podle hodin televize, takže nezáleží na tom, jestli se zápis stavu na server povede.
 const QR_START = 45000, QR_RUCNE = 40000;
 let qrDo = 0, qrMinule = null, qrT;
-async function qr(poprve = true) {
-  setTimeout(() => qr(false), 11 * 3600e3); // kód platí 12 hodin; obnova ho jen vymění, neukazuje
-  try { const r = await fetch('/api/par', { method: 'POST' }); if (!r.ok) return; const { k } = await r.json(), q = qrcode(0, 'M'); q.addData(`${location.origin}/api/spojit?k=${k}`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; if (poprve && get().mode === 'jazz') qrDo = Date.now() + QR_START; ukazQr(get()); } catch {}
+function qr() { // odkaz rovnou na ovládání, heslo není potřeba
+  const q = qrcode(0, 'M'); q.addData(`${location.origin}/`); q.make(); $('#qr div').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('#qr').dataset.je = 1; if (get().mode === 'jazz') qrDo = Date.now() + QR_START; ukazQr(get());
 }
 function ukazQr(s) {
   // zapnutí se pozná jen jako změna za běhu; stará hodnota „zapnuto“ z minula se nebere a uklidí se

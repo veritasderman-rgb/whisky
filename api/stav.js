@@ -5,14 +5,14 @@ const POLE = { mode: x => ['jazz', 'uvod', 'dram', 'video', 'konec'].includes(x)
   vypito: x => Array.isArray(x) && x.length <= 30 && x.every(y => y && typeof y === 'object' && Object.keys(y).length === 2 && /^[a-z0-9-]{1,80}$/.test(y.id) && cislo(0, 1e14)(y.t)) };
 const ven = (r, role) => json({ v: Number(r.v), stav: r.stav, tv: r.tv, tvPred: r.pred === null ? null : Number(r.pred), role });
 export async function GET(request) {
-  const role = await kdo(request); if (!role) return json({ chyba: 'neprihlaseno' }, 401);
+  const role = await kdo(request);
   const [r] = await sql`SELECT v, stav, tv, extract(epoch FROM now() - tv_cas) AS pred FROM stav WHERE id = 1`; return ven(r, role);
 }
 export async function POST(request) {
-  const role = await kdo(request); if (!role) return json({ chyba: 'neprihlaseno' }, 401);
+  const role = await kdo(request);
   const t = await request.text(); if (t.length > 4000) return json({ chyba: 'moc' }, 413);
   let b; try { b = JSON.parse(t); } catch { return json({ chyba: 'json' }, 400); }
-  if (b?.tv && role === 'pan') { const tv = { ver: Number(b.tv.ver) || 0, zahajeno: !!b.tv.zahajeno, hraje: !!b.tv.hraje, hlaska: String(b.tv.hlaska || '').slice(0, 200), hlaskaCas: Number(b.tv.hlaskaCas) || 0 };
+  if (b?.tv) { const tv = { ver: Number(b.tv.ver) || 0, zahajeno: !!b.tv.zahajeno, hraje: !!b.tv.hraje, hlaska: String(b.tv.hlaska || '').slice(0, 200), hlaskaCas: Number(b.tv.hlaskaCas) || 0 };
     const [r] = await sql`UPDATE stav SET tv = ${JSON.stringify(tv)}::jsonb, tv_cas = CASE WHEN ${!!b.tv.konec} THEN NULL ELSE now() END WHERE id = 1 RETURNING v, stav, tv, 0 AS pred`; return ven(r, role); }
   const z = {}; for (const [k, ok] of Object.entries(POLE)) if (b?.zmena && k in b.zmena && ok(b.zmena[k])) z[k] = b.zmena[k];
   const [r] = await sql`UPDATE stav SET stav = stav || ${JSON.stringify(z)}::jsonb, v = v + 1 WHERE id = 1 RETURNING v, stav, tv, extract(epoch FROM now() - tv_cas) AS pred`; return ven(r, role);
