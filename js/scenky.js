@@ -10,7 +10,7 @@ export const SCENKY = [
   ['Ze slovanských pověstí', [['bludicky', 'Bludičky'], ['netopyr', 'Netopýr'], ['lektvar', 'Lektvar'], ['vodnik', 'Vodník'], ['pani', 'Bílá paní'], ['havran', 'Havran']]],
 ];
 // Které scénky už mají vykreslené video v zatisi/klipy; ostatní se neukazují ani samy nehrají
-export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok', 'mimik', 'mec', 'vlacek', 'kotlik', 'silvestr', 'lod', 'fenix', 'sachy']);
+export const HOTOVE = new Set(['nalev', 'sklenka', 'kniha', 'jiskry', 'zarovka', 'auto', 'postava', 'dudak', 'kocka', 'drak', 'letajici', 'krouzky', 'kostka', 'lochneska', 'andilek', 'darek', 'prsten', 'runy', 'orel', 'pruvod', 'pavouk', 'bludicky', 'netopyr', 'lektvar', 'vodnik', 'trpaslik', 'pani', 'havran', 'teleport', 'talir', 'raketa', 'robot', 'planeta', 'skok', 'mimik', 'mec', 'vlacek', 'kotlik', 'silvestr', 'lod', 'fenix', 'sachy', 'kostlivec', 'ovce', 'golem', 'velikonoce', 'podzim', 'leto', 'halloween', 'carodejnice', 'demoni']);
 
 // Scénky, které samy přijdou jen v daném období (z ovladače kdykoli)
 export const SEZONA = { darek: ['vanoce'], vlacek: ['vanoce'], silvestr: ['silvestr'], velikonoce: ['velikonoce'], carodejnice: ['jaro', 'halloween'], leto: ['leto'], podzim: ['podzim', 'halloween'], halloween: ['halloween'] };

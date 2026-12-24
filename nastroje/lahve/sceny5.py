@@ -382,7 +382,7 @@ if ch('ovce'):
             if i==2 and liz>.05:
                 e=(m.ms[0].evaluated_get(bpy.context.evaluated_depsgraph_get())); q=np.empty(len(e.data.vertices)*3,np.float32); e.data.vertices.foreach_get('co',q); mw=np.array(e.matrix_world); q=q.reshape(-1,3)@mw[:3,:3].T+mw[:3,3]; sm=Vector((1,.22,.05)).normalized(); q=q[q[:,2]>.45]; c=Vector(q[np.argmax(q@np.array(sm[:]))]); c.z-=.05; ko=c+sm*.17*liz+Vector((0,0,.05*liz)); hadice([tuple(c-sm*.06),tuple(c.lerp(ko,.5)-Vector((0,0,.025))),tuple(ko)],[.034,.036,.022],jaz,8)
         c=OP(max(SSO*.3,min(SSO*1.3,dro(1,t)))); svetlo('ok',(c.x-.4,c.y-2.3,2.6),'#ffe2bc',190,.4); svetlo('oz',(c.x+.4,c.y+1.3,1.9),'#ff9a50',70,.3); svetlo('o3',(1.0,-3.6,2.2),'#ffe2bc',90*us(t,2.5,3.5),.4)
-    klipN('ovce',9.6,(0,2048,560,1152),78,f)
+    klipN('ovce',10.2,(0,2048,560,1152),78,f)
 # ---- golem se složí z kamenů krbu, přihodí poleno a vrátí se do zdi
 if ch('golem'):
     KM=[m for m in bpy.data.materials if m.name.startswith('kamen')]; rn=random.Random(5); XG_,YG_=3.55,-.75; okoG=emise('#ffb040',18); zhM=emise('#ff7a20',5); kura,_,_=bsdf('kuraG',Base_Color=(*lin('#5a3a20'),1),Roughness=.9); rezM,_,_=bsdf('rezG',Base_Color=(*lin('#c89a60'),1),Roughness=.8); jisG=emise('#ffb050',14); prG,prGN=obl_mat('prachG','#b8a890',1.6)

@@ -24,6 +24,15 @@ const KLIPY = {
   lod: { v: [0, 2048, 0, 1152], typ: 3 },
   fenix: { v: [0, 2048, 0, 1152], typ: 3 },
   sachy: { v: [0, 2048, 480, 1152], typ: 3 },
+  kostlivec: { v: [0, 2048, 300, 1152], typ: 3 },
+  ovce: { v: [0, 2048, 560, 1152], typ: 3, pije: [4.6, 6.2] },
+  golem: { v: [960, 2048, 0, 1152], typ: 3 },
+  velikonoce: { v: [0, 2048, 200, 1152], typ: 3 },
+  podzim: { v: [0, 2048, 0, 1152], typ: 3 },
+  leto: { v: [0, 2048, 0, 1152], typ: 3 },
+  halloween: { v: [700, 2048, 0, 1152], typ: 3 },
+  carodejnice: { v: [0, 2048, 0, 1152], typ: 3 },
+  demoni: { v: [520, 2048, 0, 1152], typ: 3 },
 };
 const NALEV = [620, 1520, 90, 1110], LAHVE = ['vecer', 'lagavulin-16', 'the-macallan-12-double-cask'];
 const VS = `#version 300 es
