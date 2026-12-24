@@ -42,4 +42,3 @@ for j in sys.argv[2].split(','):
         ff(j,(x1-x0)*2,y1-y0,30,g(),19)
     else:
         F=sorted(glob.glob(f'{IN}/{j}/[0-9]*.webp')); im=lambda p:pul(np.asarray(Image.open(p).convert('RGB'))); h,w=im(F[0]).shape[:2]; ff(j,w,h,24,(np.ascontiguousarray(im(p)) for p in F),19)
-        if j=='postava': ff('postava_zpet',w,h,24,(np.ascontiguousarray(im(p)) for p in F[::-1]),19)

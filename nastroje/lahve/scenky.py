@@ -93,7 +93,7 @@ def klip_(jm,delka,v,proc,fn,spp=48):
     for l in SK['f1']+SK['f2']+SK['f3']:
         if l.type=='LIGHT' and not l.get('p'): l['p']=l.data.energy; l.data.energy*=.47
     vyrez(v)
-    for i in range(0,N,KROK):
+    for i in ([int(float(c)*FPS) for c in opt['cas'].split(',')] if 'cas' in opt else range(0,N,KROK)):
         if os.path.exists(os.path.join(sl,f'{i:04d}.webp')): continue
         fn(i/FPS); S.render.filepath=os.path.join(sl,'x.exr'); bpy.ops.render.render(write_still=True); uklid()
         im=bpy.data.images.load(S.render.filepath); im.colorspace_settings.name='Non-Color'; w,h=im.size; a=np.empty(w*h*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(h,w,4); bpy.data.images.remove(im)

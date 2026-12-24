@@ -155,5 +155,5 @@ def klipN(jm,delka,v,proc,fn,spp=56,maska=True):
     S.render.film_transparent=True; print('HOTOVO',jm,N,round(time.time()-t0,1),flush=True)
 PEV=[]
 def ch(n): return n in JEN
-exec(open(os.path.join(K0,O2.get('sc') or next((v for k,v in {'andel2':'sceny4.py','lektvar':'sceny4.py','skok':'sceny4.py','trpaslik':'sceny3.py','lochneska2':'sceny3.py',**dict.fromkeys(('silvestr','vlacek','lod','fenix','sachy','kostlivec','kotlik','ovce','golem','velikonoce','carodejnice','leto','podzim','halloween'),'sceny5.py')}.items() if k in JEN),'sceny2.py')),encoding='utf-8').read())
+exec(open(os.path.join(K0,O2.get('sc') or next((v for k,v in {'andel2':'sceny4.py','lektvar':'sceny4.py','skok':'sceny4.py','trpaslik':'sceny3.py','lochneska2':'sceny3.py',**dict.fromkeys(('postava','postava_zpet','dudak','pruvod','pani'),'sceny6.py'),**dict.fromkeys(('silvestr','vlacek','lod','fenix','sachy','kostlivec','kotlik','ovce','golem','velikonoce','carodejnice','leto','podzim','halloween'),'sceny5.py')}.items() if k in JEN),'sceny2.py')),encoding='utf-8').read())
 print('KONEC',flush=True)

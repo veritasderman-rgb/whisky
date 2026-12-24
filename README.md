@@ -89,6 +89,8 @@ Scénky u krbu používají modely ze Sketchfabu pod licencí [CC BY 4.0](https:
 | zhaoqinzzq | hedgehog 3d model | Podzimní vítr a ježek |
 | Nathanson | Halloween pumpkin | Dýně |
 
+Host, dudák, poutníci a bílá paní jsou postavy a pohyby z knihovny [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), licence MIT, Copyright (c) 2020 Microsoft (plné znění v `nastroje/lahve/lide/LICENSE-Rocketbox.txt`). Oblečení, dudy a pohyby rukou jsou doplněné ve skriptech v `nastroje/lahve/lide/`. Dudák hraje lidovou Scotland the Brave, zvuk i prstoklad počítá `dudy.py` ze stejných not.
+
 ## Lahve na televizi
 
 `lahve/<id>/` má pro každou whisky 7 světel (`zaklad`, `ohen`, `pozadi`, `s1`–`s4`) a stejná světla s prázdnou sklenkou (`p_*`). `js/foto.js` je skládá živě, proto se odlesk po skle hýbe. Whisky bez složky se ukáže jako jednodušší 3D lahev (`js/lahev.js`).
