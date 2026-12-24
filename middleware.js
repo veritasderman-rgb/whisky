@@ -1,6 +1,6 @@
 // Bez přihlášení je vidět jen přihlašovací stránka. Bez nastaveného HESLO se neukáže nic.
 import { kdo, nastaveno } from './lib/auth.js';
-const VOLNE = /^\/(prihlaseni\.html|manifest\.webmanifest|favicon\.ico|(css|fonts|icons)\/.*|api\/(prihlaseni|spojit))$/;
+const VOLNE = /^\/(prihlaseni\.html|(manifest|hoste)\.webmanifest|favicon\.ico|(css|fonts|icons)\/.*|api\/(prihlaseni|spojit))$/;
 export default async function middleware(request) {
   const u = new URL(request.url);
   if (VOLNE.test(u.pathname)) return;

@@ -39,3 +39,5 @@ a.tlac{display:inline-block;padding:.42em .85em;border:1px solid var(--hrana);bo
 @media(pointer:coarse){a#otevri{display:none}}
 #scenky p{margin:0 0 4px;color:var(--dym);font-size:16.5px}#scenky h3{margin:12px 0 0;font:600 19px/1.1 'Cormorant Garamond',serif;color:var(--med)}#scenky .filtry{margin:7px 0 0}
 select{background:var(--pozadi,#20160f);border:1px solid var(--hrana);border-radius:3px;padding:.4em .6em;min-height:40px}#okno .volba{align-items:center;cursor:default}#okno .volba span{width:7em}select option{color:#1a0f09;background:#f3e6cf}
+#prani{border:1px solid var(--med);padding:14px 20px;margin-bottom:22px;background:var(--noc)}
+@media(max-width:820px){#prani{order:0;margin:14px 14px 0}}

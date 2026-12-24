@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#17100C"><link rel="apple-touch-icon" href="icons/ikona-180.png">
 </head>
 <body>
-<header><h1>Whisky večer</h1><span id="tv-stav" role="status">Scéna není otevřená</span><a id="otevri" class="tlac hl" href="tv.html" target="whisky-tv">Otevřít scénu pro TV</a><button id="qr">QR kód na TV</button><a href="katalog.html">Katalog</a></header>
+<header><h1>Whisky večer</h1><span id="tv-stav" role="status">Scéna není otevřená</span><a id="otevri" class="tlac hl" href="tv.html" target="whisky-tv">Otevřít scénu pro TV</a><button id="qr">QR kód na TV</button><a href="katalog.html">Katalog</a><a href="hoste.html">Lístek pro hosty</a></header>
 <div class="plocha">
 <section class="leva">
   <div class="zal" role="tablist"><button role="tab" data-z="sbirka" aria-selected="true">Sbírka</button><button role="tab" data-z="ochutnavky" aria-selected="false">Ochutnávky</button><button role="tab" data-z="denik" aria-selected="false">Deník</button><button id="nahodna" style="margin-left:auto">Vyber za mě</button></div>
@@ -17,6 +17,7 @@
   <div id="denik" hidden></div>
 </section>
 <section class="prava">
+  <div id="prani" role="status" hidden></div>
   <div id="ted"></div>
   <fieldset id="hudba"><legend>Hudba</legend></fieldset>
   <fieldset><legend>Zvuk a obraz</legend>

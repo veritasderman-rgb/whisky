@@ -106,4 +106,11 @@ function obnov(s) {
   for (const k of ['vol', 'fire', 'zvuk', 'hlas']) { $('#' + k).value = s[k]; $('#' + k).nextElementSibling.textContent = s[k]; }
   $('#qr').textContent = s.qr ? 'Schovat QR kód' : 'QR kód na TV'; $('#mapa').setAttribute('aria-pressed', s.mapa); $('#play').textContent = s.play ? 'Ztišit hudbu' : 'Pustit hudbu'; document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === s.bg));
 }
-let klic; naStav(s => { ted(s); dalsiTahak(W[s.id]); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();
+/* Přání hostů z lístku na iPadu */
+let znama = null; function prani(s) {
+  const p = (s.prani || []).filter(x => W[x.id] && Date.now() - x.t < 12 * 3600e3), E = $('#prani'); E.hidden = !p.length;
+  E.innerHTML = `<h2>Hosté by chtěli ochutnat</h2><ul class="vecer">${p.map(x => `<li><b>${esc(W[x.id].name)}</b><button class="hl" data-pust="${x.id}">Pustit na TV</button><button data-hotovo="${x.id}">Vyřízeno</button></li>`).join('')}</ul>`;
+  const nove = p.filter(x => znama && !znama.has(x.id)); if (nove.length) hlaska(`Hosté by chtěli ochutnat ${W[nove[0].id].name}.`); znama = new Set(p.map(x => x.id));
+}
+$('#prani').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.pust || b.dataset.hotovo, bez = { prani: (get().prani || []).filter(x => x.id !== id) }; b.dataset.pust ? degustace(id, bez) : set(bez); };
+let klic, klicP; naStav(s => { const kp = JSON.stringify(s.prani || []); if (kp !== klicP) { klicP = kp; prani(s); } ted(s); dalsiTahak(W[s.id]); obnov(s); const k = s.id + s.mode; if (k !== klic) { klic = k; seznam(); } }); stavTv(); pripoj(); nacti();
