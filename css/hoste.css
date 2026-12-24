@@ -14,7 +14,7 @@ section{padding-top:22px}section h2{margin:0;padding:0 max(28px,env(safe-area-in
 .l b{display:block;margin:10px 8px 0;font:600 21px/1.1 'Cormorant Garamond',serif;text-wrap:balance}.l span{display:block;margin:4px 10px 0;color:var(--dym);font-size:16.5px;line-height:1.25;text-wrap:balance}
 .l.chci:after{content:'Vybráno';position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--med);color:#1B0E07;font-weight:600;font-size:16px;padding:2px 12px;border-radius:3px}
 #nic{padding:30px 28px;color:var(--dym)}
-dialog{border:0;padding:0;margin:auto;background:#1A0E09;color:var(--papir);width:min(980px,95vw);max-height:94dvh;overflow:auto;-webkit-overflow-scrolling:touch}dialog::backdrop{background:rgba(6,3,2,.8)}
+dialog{border:0;padding:0;margin:auto;background:#1A0E09;color:var(--papir);width:min(980px,95vw);max-height:94dvh;overflow:auto;-webkit-overflow-scrolling:touch}dialog::backdrop{background:rgba(6,3,2,.8);opacity:var(--zbyva,1)}dialog{touch-action:pan-y;overscroll-behavior:contain}
 #l-obsah{display:grid;grid-template-columns:42% 1fr}#l-obsah>img{width:100%;height:100%;min-height:560px;object-fit:cover;object-position:18% 100%;position:sticky;top:0;max-height:94dvh}
 .t{padding:30px 34px 26px;display:flex;flex-direction:column}.t .kde{color:var(--med)}.t h2{margin:.1em 0 .1em;font:600 44px/1 'Cormorant Garamond',serif;text-wrap:balance;outline:0}.t .prof{font:italic 500 26px/1.15 'Cormorant Garamond',serif;color:var(--med);margin:.2em 0 .6em}
 .kour{display:flex;align-items:center;gap:7px;color:var(--dym);margin-bottom:12px}.kour i{width:11px;height:11px;transform:rotate(45deg);border:1px solid var(--med)}.kour i.je{background:var(--med)}.kour span{margin-left:6px}

@@ -57,13 +57,30 @@ function ukaz(id) {
 <dl><dt>Vůně</dt><dd>${esc(w.nose)}</dd><dt>Chuť</dt><dd>${esc(w.palate)}</dd><dt>Dozvuk</dt><dd>${esc(w.finish)}</dd></dl><div class="pr">${uvod ? `<p class="uvod">${esc(uvod)}</p>` : ''}<h3>Příběh</h3><p class="d">${esc(pribeh)}</p>${P[id] ? '<button id="l-hlas" aria-pressed="false">Poslechnout příběh</button>' : ''}${odst('Historie', historie)}${odst('Zajímavost', zajimavost)}${odst('Odkud ta chuť', w.why)}</div>
 <div class="pod"><h3>Chutná podobně</h3>${podobne(w).map(x => `<button data-jdi="${x.id}"><span>${esc(x.name)}</span><small>${esc(x.profile)}</small></button>`).join('')}</div></div>`;
   oznac(); const d = $('#lahev'); if (!d.open) d.showModal(); d.scrollTop = 0;
+  history[history.state?.lahev ? 'replaceState' : 'pushState']({ lahev: id }, '');
 }
 $('#police').onclick = e => { const b = e.target.closest('[data-id]'); if (b) ukaz(b.dataset.id); };
 $('#lahev').onclick = e => {
   const d = $('#lahev'); if (e.target === d || e.target.closest('[data-zavri]')) return d.close(); const j = e.target.closest('[data-jdi]'); if (j) return ukaz(j.dataset.jdi);
   if (e.target.closest('#l-hlas')) return nahlas($('#l-chci').dataset.id); const b = e.target.closest('#l-chci'); if (!b) return; chci(b.dataset.id, !prani().some(x => x.id === b.dataset.id));
 };
-$('#lahev').addEventListener('close', ticho);
+$('#lahev').addEventListener('close', () => { ticho(); posun(0); if (history.state?.lahev) history.back(); });
+/* zpět na polici: tah prstem doprava kdekoli na kartě, nebo systémové gesto či tlačítko zpět */
+history.scrollRestoration = 'manual'; if (history.state?.lahev) history.replaceState(null, '');
+addEventListener('popstate', e => { const d = $('#lahev'); if (e.state?.lahev) ukaz(e.state.lahev); else if (d.open) d.close(); });
+let tah = null; const posun = (x, plynule) => { const d = $('#lahev'); d.style.transition = plynule ? 'transform .22s ease-out' : 'none'; d.style.transform = x ? `translateX(${x}px)` : ''; d.style.setProperty('--zbyva', Math.max(0, 1 - x / innerWidth)); };
+$('#lahev').addEventListener('touchstart', e => { tah = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, dx: 0, smer: null } : (tah?.smer === 'x' && posun(0, true), null); }, { passive: true });
+$('#lahev').addEventListener('touchmove', e => {
+  if (!tah) return; const dx = e.touches[0].clientX - tah.x, dy = e.touches[0].clientY - tah.y;
+  if (!tah.smer) { if (Math.hypot(dx, dy) < 9) return; tah.smer = dx > 0 && dx > Math.abs(dy) * 1.2 ? 'x' : 'y'; }
+  if (tah.smer !== 'x') return; if (e.cancelable) e.preventDefault(); tah.dx = Math.max(0, dx); posun(tah.dx);
+}, { passive: false });
+const pust = e => {
+  const z = tah; tah = null; if (z?.smer !== 'x') return; const d = $('#lahev'), svih = z.dx > 45 && z.dx / Math.max(1, e.timeStamp - z.t) > .45;
+  if (e.type === 'touchcancel' || !(svih || z.dx > Math.min(160, innerWidth * .28))) return posun(0, true);
+  posun(innerWidth, true); setTimeout(() => d.open && d.close(), 200);
+};
+$('#lahev').addEventListener('touchend', pust); $('#lahev').addEventListener('touchcancel', pust);
 $('#chute').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; if ('nahoda' in b.dataset) { const v = vyber(); return ukaz(v[Math.random() * v.length | 0].id); }
   chut = chut === b.dataset.c ? null : b.dataset.c; document.querySelectorAll('#chute [data-c]').forEach(q => q.setAttribute('aria-pressed', q.dataset.c === chut)); police();
