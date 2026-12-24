@@ -84,18 +84,19 @@ while x<10.4 and i<len(vyb):
     for o in ob: o.location=(x,YS-.75-(i%2)*.55,3.441); o.scale=(s,)*3; o.rotation_euler=(0,0,rz)
     x+=q['R']*s+.40+rnd.uniform(0,.06); i+=1
 # --- knihovnička vlevo
-kvadr('police2',(-9.5,YS-1.5,2.35),(-3.1,YS,2.55),POL,.03)
+PZ=.50; DP=PZ-2.35   # knihovnička níž, nad ní je okno
+kvadr('police2',(-9.5,YS-1.5,PZ),(-3.1,YS,PZ+.2),POL,.03)
 x=-8.9
 while x<-4.7:
     w=rnd.uniform(.13,.34); h=rnd.uniform(1.25,1.9); m,_,_=bsdf('kniha',Base_Color=(*lin(rnd.choice(['#6e2a22','#2f4a4a','#b9a37c','#3a2a20','#8a6a3a','#40402e','#d8cbb0','#23303f','#7a4a2a'])),1),Roughness=.6); y=YS-1.15-rnd.uniform(0,.12)
-    o=kvadr('kniha',(-w/2,0,0),(w/2,1.0,h),m,.015); o.location=(x+w/2,y,2.551); 
+    o=kvadr('kniha',(-w/2,0,0),(w/2,1.0,h),m,.015); o.location=(x+w/2,y,PZ+.201); 
     if rnd.random()<.12: o.rotation_euler=(0,.13,0); x+=.12
     x+=w+.012
 # --- měděné trubky a žárovky s vláknem
 med,t,b=bsdf('med',Base_Color=(*lin('#c9763f'),1),Metallic=1,Roughness=.27)
 trubka([(-20,YS-.35,5.55),(-1.55,YS-.35,5.55),(-1.55,YS-.35,-6)],.10,med); trubka([(-20,YS-.35,6.05),(20,YS-.35,6.05)],.085,med)
 trubka([(-1.55,YS-.35,4.55),(-2.35,YS-.35,4.55),(-2.35,YS-.35,4.95)],.07,med)
-trubka([(-6.3,YS-.9,2.55),(-6.3,YS-.9,2.6)],.01,med)
+trubka([(-6.3,YS-.9,PZ+.2),(-6.3,YS-.9,PZ+.25)],.01,med)
 mos,_,_=bsdf('mosaz',Base_Color=(*lin('#b98a45'),1),Metallic=1,Roughness=.3)
 def zarovka(x,y,z,s=1,vl=1):
     P=[(.10,0),(.12,.06),(.13,.30),(.17,.42),(.30,.66),(.36,.92),(.33,1.14),(.2,1.3),(.05,1.36)]; P=[(r*s,h*s) for r,h in P]; g=sklo('banka',1.45); 
@@ -108,7 +109,7 @@ def zarovka(x,y,z,s=1,vl=1):
 zarovka(-2.35,YS-.35,5.0-.0,.0001) if False else None
 trubka([(-2.35,YS-.35,4.2),(-2.35,YS-.35,4.6)],.12,mos); 
 zarovka(-2.35,YS-.35,3.0+1.0,.82)          # na trubce
-kvadr('patka',(-4.35,YS-1.3,2.551),(-3.55,YS-.5,2.75),POL,.03); zarovka(-3.95,YS-.9,2.86,.95,.9)   # lampička na knihovně
+kvadr('patka',(-4.35,YS-1.3,PZ+.201),(-3.55,YS-.5,PZ+.4),POL,.03); zarovka(-3.95,YS-.9,PZ+.51,.95,.9)   # lampička na knihovně
 bod('lampy',(9.9,YS-1.0,7.4),130,'#ffb56e',.3)
 # --- popředí: lahev, sklenky, staré knihy
 id='vecer'; D[id]=dict(tint='#b8660f'); q=dict(TV['sirokaramena']); ob,hlad=lahev(q,'ciré','#b0600f'); ob+=uzaver(q,'korek','#2b1a10','#c9a15a'); ob.append(etiketa(q,id))

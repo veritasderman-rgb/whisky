@@ -378,13 +378,13 @@ klip('drak',4.4,(0,2048,0,960),40,drak,24)
 # ---- 6. létající kniha
 de=mt('desky','#7a2a22',.55); pap=mt('listy','#e2d4b4',.85)
 def let(t):
-    p=t/8.5; u=us(t,0,1.2); kon=us(t,7.2,8.5); a=p*2*math.pi; x=-6.6+5.2*(.5-.5*math.cos(a)); y=YS-1.2-3.2*math.sin(math.pi*p); z=3.45+u*.7*(1-kon)+1.0*math.sin(a)*(1-kon)*u*.7; mav=(.75*math.sin(t*9)+.2)*min(u,1-kon)+1.5*(1-min(u,1-kon)); sm_=-math.atan2(math.sin(a)*5,1)*.25
+    p=t/8.5; u=us(t,0,1.2); kon=us(t,7.2,8.5); a=p*2*math.pi; x=-6.6+5.2*(.5-.5*math.cos(a)); y=YS-1.2-3.2*math.sin(math.pi*p); z=3.45+DP+u*.7*(1-kon)+(1.0*math.sin(a)*.7+1.25*math.sin(math.pi*p)**1.3)*(1-kon)*u; mav=(.75*math.sin(t*9)+.2)*min(u,1-kon)+1.5*(1-min(u,1-kon)); sm_=-math.atan2(math.sin(a)*5,1)*.25
     R=Vector
     for s_ in (-1,1):
         c,si=math.cos(mav),math.sin(mav); f=lambda l,h,o_:(x+(h-.8)*.95,y-s_*(l*c-o_*si)*.95,z+(l*si+o_*c)*.95)
         for (l0,l1,h0,h1,o0,o1,m) in ((0,1.25,0,1.7,0,.05,de),(0.02,1.15,.07,1.63,.05,.17,pap)):
             v=[f(l,h,o_) for o_ in (o0,o1) for l,h in ((l0,h0),(l1,h0),(l1,h1),(l0,h1))]; plocha_(v,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],m)
-klip('letajici',8.5,(0,1150,0,640),55,let)
+klip('letajici',8.5,(0,1150,0,800),55,let)
 
 # ---- 7. kouřové kroužky
 kou,t2,o2=mat('kour'); N2=t2.nodes; em_=N2.new('ShaderNodeEmission'); em_.inputs[0].default_value=(*lin('#c9ad8c'),1); em_.inputs[1].default_value=.55; tr_=N2.new('ShaderNodeBsdfTransparent'); mx2=N2.new('ShaderNodeMixShader'); lw=N2.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; ns_=N2.new('ShaderNodeTexNoise'); ns_.inputs['Scale'].default_value=2.4; ns_.inputs['Detail'].default_value=5; 
@@ -509,9 +509,9 @@ def runy(t):
     for i,(rr,m) in enumerate(zip(RUNY,RM)):
         j=us(t,.3+i*.32,1.2+i*.32)*(1-us(t,5.2+i*.12,6.6+i*.12)); m.node_tree.nodes['Emission'].inputs[1].default_value=2.4*j*(1+.18*math.sin(t*5+i*2)); 
         if j<.01: continue
-        x=-7.5+i*.56
-        for a,b in rr: hadice([(x+a[0]*.62-.05,YS-.2,-.05+a[1]*1.0+.0),(x+b[0]*.62-.05,YS-.2,-.05+b[1]*1.0)],.04,m)
-klip('runy',7.6,(0,720,480,880),85,runy,48)
+        x=-2.62; zr=3.05-i*.485   # svislý sloupec mezi poličkou a trubkou
+        for a,b in rr: hadice([(x+a[0]*.40,YS-.2,zr+a[1]*.33),(x+b[0]*.40,YS-.2,zr+b[1]*.33)],.026,m)
+klip('runy',7.6,(540,860,240,840),85,runy,48)
 def orel(t):
     x=16-32*t/4.2; z=3.5-.5*math.sin(t*1.2); y=YS-2.5; k=.55*math.sin(t*2.9)+.35; q=lambda a,b:(x+a,y,z+b)
     hadice([q(-2.0,.1),q(-1.1,.12),q(0,0),q(1.2,.02)],[.22,.42,.55,.25],stin); koule(q(-2.1,.18),(.36,.2,.30),stin); hadice([q(-2.35,.2),q(-2.7,.12),q(-2.75,-.08)],[.13,.09,.02],stin); plocha_([q(1.0,.2),q(2.6,.55),q(2.8,.1),q(2.6,-.35),q(1.0,-.15)],[(0,1,2,3,4)],stin)

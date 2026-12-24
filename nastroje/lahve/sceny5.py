@@ -497,8 +497,8 @@ if ch('carodejnice'):
     lo_=np.concatenate(CV).min(0); hi_=np.concatenate(CV).max(0); kc=2.7/(hi_[2]-lo_[2]); os_=np.array([.5,-.2,-7.0]); KUC=[]; KS_=kc*(hi_[2]-lo_[2])/1.9
     for o,q in zip(CA.ms,CV):
         me=o.data.copy(); me.transform(o.matrix_world@o.matrix_world.inverted()); KUC.append((o.name,Kus(me),(q-os_)*kc))
-    LAMP=[o for o in SCENA if o.name[:4]!='kniha' and (lambda c:abs(c.x+3.95)<.42 and abs(c.y-11.1)<.45 and 2.70<c.z<4.0)(o.matrix_world@(sum((Vector(b) for b in o.bound_box),Vector())/8))]; print('LAMPA',[o.name for o in LAMP],flush=True); LM0=[(o,o.matrix_world.copy()) for o in LAMP]; LSV=[(o,o.data.energy,o.location.copy()) for k in ('lampy',) for o in SK[k] if o.type=='LIGHT' and (o.location-Vector((-3.95,11.1,3.4))).length<1.3]; jiC=emise('#ffd890',14); hvC=emise('#c8a0ff',10); TN=3.55
-    cf,CL2,CH2,CD2=catmull([(9.5,7.5,4.0),(7.2,8.2,3.85),(4.2,8.8,3.75),(1.0,9.2,3.7),(-1.6,9.7,3.7),(-3.55,9.9,3.62),(-5.0,8.6,3.4),(-5.2,6.0,2.9),(-3.2,3.4,2.45),(-.4,1.9,2.40),(2.4,1.2,2.45),(5.0,.8,2.8),(8.5,.4,4.2)]); SN=CD2[5*60]
+    LAMP=[o for o in SCENA if o.name[:4]!='kniha' and (lambda c:abs(c.x+3.95)<.42 and abs(c.y-11.1)<.45 and 2.70<c.z-DP<4.0)(o.matrix_world@(sum((Vector(b) for b in o.bound_box),Vector())/8))]; print('LAMPA',[o.name for o in LAMP],flush=True); LM0=[(o,o.matrix_world.copy()) for o in LAMP]; LSV=[(o,o.data.energy,o.location.copy()) for k in ('lampy',) for o in SK[k] if o.type=='LIGHT' and (o.location-Vector((-3.95,11.1,3.4+DP))).length<1.3]; jiC=emise('#ffd890',14); hvC=emise('#c8a0ff',10); TN=3.55
+    cf,CL2,CH2,CD2=catmull([(9.5,7.5,4.0),(7.2,8.2,3.85),(4.2,8.8,3.75),(1.0,9.2,3.25),(-1.6,9.7,2.45),(-3.55,9.9,3.62+DP),(-5.0,8.6,1.95),(-5.2,6.0,2.35),(-3.2,3.4,2.45),(-.4,1.9,2.40),(2.4,1.2,2.45),(5.0,.8,2.8),(8.5,.4,4.2)]); SN=CD2[5*60]
     def f(t):
         s=SN*(t/TN)**1.02 if t<TN else SN+(CL2-SN)*((t-TN)/4.15)**1.12; s=max(.01,min(CL2-.02,s)); u=t-TN; p=cf(s); v=(cf(min(CL2,s+.12))-cf(max(0,s-.12))).normalized(); d=(cf(min(CL2,s+.9))-p); zt=math.atan2(d.y,d.x)-math.atan2(v.y,v.x); zt=(zt+math.pi)%(2*math.pi)-math.pi; ban=max(-.7,min(.7,1.0*zt)); rn_=math.exp(-2.2*u)*math.sin(15*u) if u>0 else 0
         p=p+Vector((0,0,.06*math.sin(t*3.1)-.10*rn_)); M=Matrix.Translation(p)@Matrix.Rotation(math.atan2(v.y,v.x),4,'Z')@Matrix.Rotation(-math.asin(max(-1,min(1,v.z)))+.22*rn_-.05,4,'Y')@Matrix.Rotation(-ban+.18*rn_,4,'X'); nakl=.16+.10*math.sin(t*2.3)+.35*(rn_)+.10*us(t,0,1)
@@ -515,11 +515,11 @@ if ch('carodejnice'):
         svetlo('c1',p+Vector((.3,-2.6,.9)),'#e8d8ff',170,.35); svetlo('c2',p+Vector((-.8,1.1,.7)),'#ff9a50',85,.3)
         jiskry_(t,420,lambda z:tuple(cf(max(.01,(SN*(z/TN)**1.02 if z<TN else SN+(CL2-SN)*((z-TN)/4.15)**1.12)-1.1))+Vector((.15*math.sin(z*61),0,-.05+.16*math.sin(z*97)))),hvC,.008,7,1.2,-.5,0,7.5,(.45,.45,.45))
         # lampa se rozkýve a bliká
-        k=(.34*math.exp(-1.15*u)*math.sin(8.2*u) if u>0 else 0); bz=Vector((-3.95,11.1,2.56)); R=Matrix.Translation(bz)@Matrix.Rotation(-k,4,'Y')@Matrix.Rotation(.3*k,4,'Z')@Matrix.Translation(-bz)
+        k=(.34*math.exp(-1.15*u)*math.sin(8.2*u) if u>0 else 0); bz=Vector((-3.95,11.1,2.56+DP)); R=Matrix.Translation(bz)@Matrix.Rotation(-k,4,'Y')@Matrix.Rotation(.3*k,4,'Z')@Matrix.Translation(-bz)
         for o,m in LM0: o.matrix_world=R@m
         bl=1 if u<=0 else 1-(.85*(math.sin(u*41)*math.sin(u*17+1)>.05)*(u<1.5))*math.exp(-.25*u)
         for o,e,l in LSV: o.location=R@l; o.data.energy=e*bl
-        if 0<u<1.2: jiskry_(t,46,lambda z:(-3.9,10.7,3.7),jiC,.020,9,1.1,-3.2,TN,TN+.12,(1.4,.6,1.6)); svetlo('c3',(-3.8,10.4,3.7),'#ffe0a0',260*math.exp(-u*9),.2)
+        if 0<u<1.2: jiskry_(t,46,lambda z:(-3.9,10.7,3.7+DP),jiC,.020,9,1.1,-3.2,TN,TN+.12,(1.4,.6,1.6)); svetlo('c3',(-3.8,10.4,3.7+DP),'#ffe0a0',260*math.exp(-u*9),.2)
     klipN('carodejnice',7.8,(0,2048,0,1152),64,f)
     for o,m in LM0: o.matrix_world=m
 # ---- Léto: světlušky a bouřka, po blesku na chvíli zhasne
@@ -530,7 +530,7 @@ if ch('leto'):
             m=s_.material
             if m and m.use_nodes and not o.name.startswith(('ohe','pole','uhl')):
                 for n in m.node_tree.nodes:
-                    if n.type=='EMISSION' and (o.matrix_world@(sum((Vector(b) for b in o.bound_box),Vector())/8)).z>2.4: NEO.append((n.inputs[1],n.inputs[1].default_value))
+                    if n.type=='EMISSION' and (o.matrix_world@(sum((Vector(b) for b in o.bound_box),Vector())/8)).z>1.15: NEO.append((n.inputs[1],n.inputs[1].default_value))
     print('LETO',len(SVE),len(NEO),flush=True); kr_t,_,_=bsdf('brouk',Base_Color=(*lin('#1c1410'),1),Roughness=.4); kri,_,_=bsdf('kridloB',Base_Color=(*lin('#3a3024'),1),Roughness=.3)
     def let_(i,t):
         r=random.Random(i); a,b,c,d,e,g=[r.uniform(-1,1) for _ in range(6)]; w=.55+.25*r.random(); cx=.35+3.7*a; cy=.4+1.9*b; cz=1.25+.95*c; v=us(t,.1+1.6*r.random(),2.4); od=us(t,8.0+.8*r.random(),9.8)
@@ -541,7 +541,7 @@ if ch('leto'):
         tma=us(u,.36,.42)*(1-us(u,2.7,2.85)*(1 if math.sin(u*47)>-.2 or u>3.25 else 0)); 
         for o,e in SVE: o.data.energy=e*(1-.93*tma)
         for i_,e in NEO: i_.default_value=e*(1-.97*tma)
-        svetlo('b1',(-.2,11.2,2.6),'#a8c4ff',2600*bl,.7); svetlo('b2',(-2.5,-6.5,5.2),'#b0c8ff',900*bl,1.2)
+        svetlo('b1',(-5.4,11.2,3.95),'#a8c4ff',2600*bl,.7); svetlo('b2',(-2.5,-6.5,5.2),'#b0c8ff',900*bl,1.2)
         for i in range(24):
             r=random.Random(i+50); p=let_(i,t); v=let_(i,t+.05)-let_(i,t-.05); bk=max(0,math.sin(t*(1.6+.8*r.random())+6.28*r.random()))**1.5; bk=min(1,bk*(1+.8*tma)+.25*tma); m_=svl; rz=math.atan2(v.y,v.x); M=Matrix.Translation(p)@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(-.45,4,'Y')
             koule_M(M,(.012,0,0),(.030,.013,.012),kr_t); mv=1.1*math.sin(t*90+i); [koule_M(M@Matrix.Rotation(s*(1.0+.5*mv),4,'X'),(0,s*.030,.012),(.016,.030,.002),kri) for s in (-1,1)]
